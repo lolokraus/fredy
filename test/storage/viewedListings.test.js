@@ -135,4 +135,18 @@ describe('viewed listings', () => {
     expect(await ids(false)).toEqual(['new']);
     expect(await ids(null)).toEqual(['new', 'seen']);
   });
+
+  it('limits the list and its providers to several jobs', async () => {
+    const { addJobs } = await import('../helpers/testDb.js');
+    await addJobs('job-2', 'job-3');
+    for (const id of ['one', 'two', 'three']) await addListing(id);
+    await db.execute(`UPDATE listings SET job_id = 'job-2', provider = 'subito' WHERE id = 'two'`);
+    await db.execute(`UPDATE listings SET job_id = 'job-3' WHERE id = 'three'`);
+    const ids = async (jobIdFilter) =>
+      (await storage.queryListings({ isAdmin: true, jobIdFilter })).result.map((row) => row.id).sort();
+    expect(await ids(['job-1', 'job-2'])).toEqual(['one', 'two']);
+    expect(await ids('job-3')).toEqual(['three']);
+    expect(await ids(null)).toHaveLength(3);
+    expect(await storage.getAvailableProviders({ isAdmin: true, jobId: ['job-1', 'job-3'] })).toEqual(['willhaben']);
+  });
 });

@@ -1,0 +1,43 @@
+@import '../../tokens.less';
+@import './jobColor.less';
+
+.jobSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @space-2;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: @space-2;
+    height: @control-md;
+    padding: 0 @space-4;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-chip;
+    background: transparent;
+    color: @color-text;
+    font-family: @font-ui;
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    cursor: pointer;
+
+    &:hover {
+      background: @color-fill-1;
+    }
+
+    &--job::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: @radius-pill;
+      background: var(--job-color);
+    }
+
+    &--on,
+    &--on:hover {
+      border-color: @color-text;
+      background: @color-text;
+      color: @color-base;
+    }
+  }
+}

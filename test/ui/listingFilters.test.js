@@ -16,6 +16,7 @@ import {
   clearAllFilters,
   describeActiveFilters,
   filterConfiguredProviders,
+  toggleJob,
   toListingsQuery,
   MOBILE_OPERATOR_KEY,
   QUICK_FILTERS,
@@ -195,7 +196,7 @@ describe('listingFilters', () => {
       const values = {
         ...defaults(),
         watch: true,
-        job: 'job-1',
+        job: ['job-1'],
         provider: 'immoscout',
         status: 'applied',
         afford: 'stretch',
@@ -233,7 +234,7 @@ describe('listingFilters', () => {
 
     it('names the job and the provider rather than showing their ids', () => {
       const chips = describeActiveFilters(
-        { ...defaults(), ...clearAllFilters(), job: 'job-1', provider: 'is24' },
+        { ...defaults(), ...clearAllFilters(), job: ['job-1'], provider: 'is24' },
         {
           t,
           jobs: [{ id: 'job-1', name: 'Cologne 3-room' }],
@@ -248,7 +249,7 @@ describe('listingFilters', () => {
     });
 
     it('lists chips in the declared reading order, not in the order the keys were set', () => {
-      const values = { ...defaults(), job: 'j', provider: 'p', watch: true, status: 'applied' };
+      const values = { ...defaults(), job: ['j'], provider: 'p', watch: true, status: 'applied' };
       expect(describeActiveFilters(values, { t }).map((chip) => chip.key)).toEqual([
         'active',
         'watch',
@@ -259,7 +260,7 @@ describe('listingFilters', () => {
     });
 
     it('falls back to the id when the job is gone', () => {
-      const [chip] = describeActiveFilters({ ...defaults(), ...clearAllFilters(), job: 'deleted' }, { t, jobs: [] });
+      const [chip] = describeActiveFilters({ ...defaults(), ...clearAllFilters(), job: ['deleted'] }, { t, jobs: [] });
       expect(chip.label).toBe('deleted');
     });
 
@@ -351,7 +352,7 @@ describe('listingFilters', () => {
         ...defaults(),
         q: 'Altbau',
         watch: true,
-        job: 'job-1',
+        job: ['job-1'],
         provider: 'immoscout',
         status: 'applied',
         afford: 'affordable',
@@ -364,7 +365,7 @@ describe('listingFilters', () => {
       expect(freeTextFilter).toBe('Altbau');
       expect(filter).toMatchObject({
         watchListFilter: true,
-        jobNameFilter: 'job-1',
+        jobNameFilter: ['job-1'],
         providerFilter: 'immoscout',
         statusFilter: 'applied',
         affordabilityFilter: 'affordable',
@@ -408,13 +409,13 @@ describe('listingFilters', () => {
         { id: 'j1', name: 'Job 1', provider: [{ id: 'immoscout' }] },
         { id: 'j2', name: 'Job 2', provider: [{ id: 'immowelt' }] },
       ];
-      const result = filterConfiguredProviders(allProviders, jobs, 'j1');
+      const result = filterConfiguredProviders(allProviders, jobs, ['j1']);
       expect(result).toEqual([{ id: 'immoscout', name: 'ImmoScout24' }]);
     });
 
     it('preserves an active provider filter even if unconfigured in the current job', () => {
       const jobs = [{ id: 'j1', name: 'Job 1', provider: [{ id: 'immoscout' }] }];
-      const result = filterConfiguredProviders(allProviders, jobs, 'j1', 'kleinanzeigen');
+      const result = filterConfiguredProviders(allProviders, jobs, ['j1'], 'kleinanzeigen');
       expect(result).toEqual([
         { id: 'immoscout', name: 'ImmoScout24' },
         { id: 'kleinanzeigen', name: 'Kleinanzeigen' },
@@ -582,6 +583,15 @@ describe('listingFilters', () => {
         'place',
         'status',
       ]);
+    });
+  });
+
+  describe('toggleJob', () => {
+    it('adds and takes out jobs, and falls back to all of them', () => {
+      expect(toggleJob(null, 'a')).toEqual(['a']);
+      expect(toggleJob(['a'], 'b')).toEqual(['a', 'b']);
+      expect(toggleJob(['a', 'b'], 'a')).toEqual(['b']);
+      expect(toggleJob(['b'], 'b')).toBeNull();
     });
   });
 });

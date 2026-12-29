@@ -7,6 +7,7 @@ import { Banner, Button, RadioGroup, Radio, Typography } from '@douyinfe/semi-ui
 import { IconClock, IconShield } from '@douyinfe/semi-icons';
 
 import MapCanvas from '../../../components/map/Map.jsx';
+import { useHiddenSections } from '../../../hooks/useHiddenSections.js';
 import TravelTimes from '../../../components/transit/TravelTimes.jsx';
 import { answeredModes, TRAVEL_MODES } from '../../../components/transit/travelTimeFormat.js';
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
@@ -93,6 +94,8 @@ export default function ListingLocationCard({
 }) {
   const t = useTranslation();
   const hasCoordinates = listing?.latitude != null && listing?.longitude != null;
+  const isHidden = useHiddenSections();
+  const showTravelTime = hasCoordinates && !isHidden('travelTime');
   // Which buttons are worth pressing. A mode nothing was measured in cannot draw anything and
   // cannot label anything either, so pressing it only ever produced the straight line that already
   // has its own button.
@@ -247,7 +250,7 @@ export default function ListingLocationCard({
       {/* The honest answer to the question the straight-line distance only approximates. It loads
           on its own: a listing found minutes ago has not been routed yet, and this is where
           somebody would look. */}
-      {hasCoordinates && (
+      {showTravelTime && (
         <div className="listing-location__row">
           <IconClock className="listing-location__row-icon" aria-hidden="true" />
           <div className="listing-location__row-body listing-location__row-body--inline">
@@ -269,10 +272,10 @@ export default function ListingLocationCard({
           card and made the block between them look like a fragment. OpenStreetMap's licence wants
           the credit visible, not repeated, so the row-level ones are hidden by the stylesheet and
           this is the one that shows. */}
-      {(lagecheckHref || hasCoordinates) && (
+      {(lagecheckHref || showTravelTime) && (
         <Text size="small" type="tertiary" className="listing-location__sources">
           {t('travelTime.referenceNote')}{' '}
-          {hasCoordinates && (
+          {showTravelTime && (
             <>
               <a
                 className="listing-location__link"
@@ -293,7 +296,7 @@ export default function ListingLocationCard({
               </a>
             </>
           )}
-          {hasCoordinates && lagecheckHref && ' · '}
+          {showTravelTime && lagecheckHref && ' · '}
           {lagecheckHref && (
             <a className="listing-location__link" href="https://geosci.de/" target="_blank" rel="noreferrer noopener">
               geosci.de

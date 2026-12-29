@@ -25,6 +25,7 @@ import ListingActions from '../../listings/ListingActions.jsx';
 import CommuteBadge from '../../transit/CommuteBadge.jsx';
 
 import './ListingsGrid.less';
+import { useHiddenSections } from '../../../hooks/useHiddenSections.js';
 import { useTranslation, useLocale } from '../../../services/i18n/i18n.jsx';
 
 /**
@@ -73,6 +74,7 @@ const ListingsGrid = ({
 }) => {
   const t = useTranslation();
   const locale = useLocale();
+  const isHidden = useHiddenSections();
   const providers = useSelector((state) => state.provider);
   const providerName = (id) => (Array.isArray(providers) ? providers.find((p) => p.id === id)?.name : null) ?? id;
 
@@ -174,12 +176,14 @@ const ListingsGrid = ({
             <div className="listingsGrid__card__foot" onClick={(e) => e.stopPropagation()}>
               <span className="listingsGrid__card__provider">{providerName(item.provider)}</span>
               {/* A state, not a command, so it stands apart from the three tools after it. */}
-              <StatusControl
-                status={item.status?.status ?? null}
-                compact
-                onChange={(next) => onStatusChange?.(item, next)}
-                onTriggerClick={(e) => e.stopPropagation()}
-              />
+              {!isHidden('status') && (
+                <StatusControl
+                  status={item.status?.status ?? null}
+                  compact
+                  onChange={(next) => onStatusChange?.(item, next)}
+                  onTriggerClick={(e) => e.stopPropagation()}
+                />
+              )}
               <ListingActions
                 listing={item}
                 density="card"

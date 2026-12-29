@@ -37,6 +37,8 @@ import {
   hasMoneyBound,
   CURRENCY_KEY,
 } from '../../services/listings/listingFilters.js';
+import JobSwitch from './JobSwitch.jsx';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 import ListingsGrid from '../grid/listings/ListingsGrid.jsx';
 import ListingsTable from '../table/ListingsTable.jsx';
 import { IllustrationNoResult, IllustrationNoResultDark } from '@douyinfe/semi-illustrations';
@@ -82,7 +84,7 @@ const LISTINGS_URL_STATE = {
   // The currency the price bounds are in. Written together with them, so a bookmarked price filter
   // keeps meaning the same amount when the page later holds listings in more than one currency.
   cur: { defaultValue: null, codec: parseString },
-  job: { defaultValue: null, codec: parseString },
+  job: { defaultValue: null, codec: parseList },
   active: { defaultValue: null, codec: parseNullableBoolean },
   provider: { defaultValue: null, codec: parseString },
   status: { defaultValue: null, codec: parseString },
@@ -362,7 +364,12 @@ const ListingsOverview = ({ onAddListing } = {}) => {
 
   // The filters the quick chips already show as switched on, so the removable chips below do not
   // repeat them.
+  const isHidden = useHiddenSections();
+  const quickFilters = QUICK_FILTERS.filter(
+    (filter) => filter.key !== 'status' || filter.isOn(values) || !isHidden('status'),
+  );
   const shownAsQuickFilter = quickFilterKeys(values);
+  if (jobs?.length > 1) shownAsQuickFilter.add('job');
 
   const currencies = listingsData?.currencies ?? [];
   // A price bound without a currency: a link made by hand, or a bound set while nothing in view had
@@ -476,11 +483,13 @@ const ListingsOverview = ({ onAddListing } = {}) => {
           </div>
         </div>
 
+        <JobSwitch jobs={jobs} selected={values.job} onChange={(job) => setValues({ job, page: 1 })} />
+
         {/* The filters people reach for daily, one click each. Every chip sets the same URL value
             the drawer would; a lit chip is left out of the removable row below, so no filter is
             named twice. */}
         <div className="listingsOverview__quick" role="group" aria-label={t('listings.quickFilters')}>
-          {QUICK_FILTERS.map((filter) => {
+          {quickFilters.map((filter) => {
             const on = filter.isOn(values);
             return (
               <button

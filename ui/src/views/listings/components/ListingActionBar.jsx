@@ -8,6 +8,7 @@ import { IconChevronLeft, IconDelete, IconRefresh } from '@douyinfe/semi-icons';
 
 import { IconCopy, IconExternal, IconMore, IconStar } from '../../../components/icons/StrokeIcons.jsx';
 import { providerName } from '../listingFacts.js';
+import { useHiddenSections } from '../../../hooks/useHiddenSections.js';
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
 import './ListingActionBar.less';
 
@@ -35,6 +36,7 @@ import './ListingActionBar.less';
  */
 export default function ListingActionBar({ listing, onBack, onWatch, onApply, onDelete, onReactivate }) {
   const t = useTranslation();
+  const isHidden = useHiddenSections();
   const watched = listing?.isWatched === 1;
   const watchLabel = watched ? t('listing.detail.watched') : t('listing.detail.watch');
   // Naming the portal turns "open listing" from a promise into a destination, which matters for a
@@ -104,11 +106,21 @@ export default function ListingActionBar({ listing, onBack, onWatch, onApply, on
         />
       </Dropdown>
 
-      <span className="listing-actionbar__divider" aria-hidden="true" />
+      {!isHidden('application') && (
+        <>
+          <span className="listing-actionbar__divider" aria-hidden="true" />
 
-      <Button className="listing-actionbar__primary" icon={<IconCopy />} onClick={onApply} theme="solid" type="primary">
-        {t('listing.application.action')}
-      </Button>
+          <Button
+            className="listing-actionbar__primary"
+            icon={<IconCopy />}
+            onClick={onApply}
+            theme="solid"
+            type="primary"
+          >
+            {t('listing.application.action')}
+          </Button>
+        </>
+      )}
     </div>
   );
 }

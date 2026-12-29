@@ -22,6 +22,7 @@ import ListingActions from '../listings/ListingActions.jsx';
 import CommuteBadge from '../transit/CommuteBadge.jsx';
 
 import './ListingsTable.less';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 import { useTranslation, useLocale } from '../../services/i18n/i18n.jsx';
 
 /**
@@ -40,6 +41,7 @@ const ListingsTable = ({
 }) => {
   const t = useTranslation();
   const locale = useLocale();
+  const isHidden = useHiddenSections();
   return (
     <div className="listingsTable">
       {/* The rows carried four unlabelled values side by side while the roomier grid spelled each
@@ -152,12 +154,14 @@ const ListingsTable = ({
               depends on its value - inside the action group it dragged the whole row's columns out
               of line with every other row. */}
           <div className="listingsTable__row__status" onClick={(e) => e.stopPropagation()}>
-            <StatusControl
-              status={item.status?.status ?? null}
-              compact
-              onChange={(next) => onStatusChange?.(item, next)}
-              onTriggerClick={(e) => e.stopPropagation()}
-            />
+            {!isHidden('status') && (
+              <StatusControl
+                status={item.status?.status ?? null}
+                compact
+                onChange={(next) => onStatusChange?.(item, next)}
+                onTriggerClick={(e) => e.stopPropagation()}
+              />
+            )}
           </div>
 
           {/* One place that stops the click, instead of one call per button inside. */}

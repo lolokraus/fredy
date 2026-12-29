@@ -385,7 +385,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
           });
     },
     provider: () => named(providers, values.provider),
-    job: () => named(jobs, values.job),
+    job: () => values.job.map((id) => named(jobs, id)).join(', '),
   };
 
   return FILTER_KEYS.filter((key) => isActiveFilter(key, values)).map((key) => ({
@@ -393,6 +393,20 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     label: labels[key](),
   }));
 }
+/**
+ * The selection after a click on a job in the switch: added when it was off, taken out when it was
+ * on. Nothing selected means every job.
+ *
+ * @param {string[]|null} selected
+ * @param {string} jobId
+ * @returns {string[]|null}
+ */
+export function toggleJob(selected, jobId) {
+  const current = selected ?? [];
+  const next = current.includes(jobId) ? current.filter((id) => id !== jobId) : [...current, jobId];
+  return next.length > 0 ? next : null;
+}
+
 /**
  * One of the filters offered as a chip above the listings, so the ones people reach for daily are
  * a click away instead of inside the drawer.
@@ -483,7 +497,7 @@ export function quickFilterKeys(values) {
  *
  * @param {{id: string, name: string}[]} [providers]
  * @param {Array<{id: string, name?: string, provider?: Array<{id?: string, name?: string}>}>} [jobs]
- * @param {string|null} [selectedJobId]
+ * @param {string[]|null} [selectedJobIds]
  * @param {string|null} [currentProviderId]
  * @param {string[]|null} [availableProviders] Distinct provider IDs that have results
  * @returns {{id: string, name: string}[]}
@@ -491,7 +505,7 @@ export function quickFilterKeys(values) {
 export function filterConfiguredProviders(
   providers = [],
   jobs = [],
-  selectedJobId = null,
+  selectedJobIds = null,
   currentProviderId = null,
   availableProviders = null,
 ) {
@@ -512,7 +526,7 @@ export function filterConfiguredProviders(
     return providers;
   }
 
-  const relevantJobs = selectedJobId ? jobs.filter((j) => j?.id === selectedJobId || j?.name === selectedJobId) : jobs;
+  const relevantJobs = selectedJobIds ? jobs.filter((job) => selectedJobIds.includes(job?.id)) : jobs;
 
   const targetJobs = relevantJobs.length > 0 ? relevantJobs : jobs;
 

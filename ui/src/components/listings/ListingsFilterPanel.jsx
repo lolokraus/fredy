@@ -298,9 +298,10 @@ export default function ListingsFilterPanel({
         <FilterSelect
           help={t('listings.filterJobHelp')}
           placeholder={t('listings.filterJobPlaceholder')}
+          multiple
           showClear
-          onChange={(val) => onChange({ job: val ?? null, page: 1 })}
-          value={values.job}
+          onChange={(val) => onChange({ job: val?.length > 0 ? val : null, page: 1 })}
+          value={values.job ?? []}
           style={{ width: '100%' }}
         >
           {jobs?.map((job) => (

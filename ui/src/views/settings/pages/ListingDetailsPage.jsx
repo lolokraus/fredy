@@ -19,6 +19,11 @@ import './ListingDetailsPage.less';
 const SECTIONS = [
   { id: 'finance', labelKey: 'settings.detailSectionFinance' },
   { id: 'transit', labelKey: 'transit.nearbyTitle' },
+  { id: 'travelTime', labelKey: 'travelTime.title' },
+  { id: 'lagecheck', labelKey: 'lagecheck.title' },
+  { id: 'status', labelKey: 'listings.status.statusLabel' },
+  { id: 'application', labelKey: 'listing.application.action' },
+  { id: 'workspace', labelKey: 'settings.detailSectionWorkspace' },
 ];
 
 /**
@@ -99,7 +104,10 @@ export default function ListingDetailsPage() {
           <Checkbox
             key={id}
             checked={!hidden.includes(id)}
-            onChange={(e) => setHidden(e.target.checked ? hidden.filter((section) => section !== id) : [...hidden, id])}
+            onChange={(e) => {
+              const shown = e.target.checked;
+              setHidden((current) => (shown ? current.filter((section) => section !== id) : [...current, id]));
+            }}
           >
             {t(labelKey)}
           </Checkbox>

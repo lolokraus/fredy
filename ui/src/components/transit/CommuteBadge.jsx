@@ -15,6 +15,7 @@ import {
 } from './travelTimeFormat.js';
 import { measuredPlaces } from '../../utils.js';
 import { useSelector } from '../../services/state/store';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
 import './transit.less';
 
@@ -42,6 +43,7 @@ import './transit.less';
  */
 export default function CommuteBadge({ travelTimes, jobId }) {
   const t = useTranslation();
+  const isHidden = useHiddenSections();
   const userSettings = useSelector((state) => state.userSettings.settings);
   const jobs = useSelector((state) => state.jobsData.jobs);
 
@@ -51,7 +53,7 @@ export default function CommuteBadge({ travelTimes, jobId }) {
   }, [jobs, jobId, userSettings]);
 
   const usable = Array.isArray(travelTimes) ? travelTimes.filter(hasAnyTime) : [];
-  if (usable.length === 0) {
+  if (usable.length === 0 || isHidden('travelTime')) {
     return null;
   }
 

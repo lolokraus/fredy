@@ -38,6 +38,7 @@ import ListingDescriptionCard from './components/ListingDescriptionCard.jsx';
 import './ListingDetail.less';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
 import { useFinanceProfile } from '../../hooks/useFinanceProfile.js';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 
 const { Text } = Typography;
 
@@ -105,7 +106,7 @@ export default function ListingDetail() {
   const connectivityEnabled = useSelector((state) => state.generalSettings.settings?.connectivityEnabled === true);
   const pois = useSelector((state) => state.tracking.pois);
   const savedAddresses = useMemo(() => getAddresses(userSettings), [userSettings]);
-  const hiddenSections = userSettings?.hidden_detail_sections ?? [];
+  const isHidden = useHiddenSections();
   const listingDeletionPref = userSettings?.listing_deletion_preference;
   const defaultDeleteType = listingDeletionPref?.hardDelete ? 'hard' : 'soft';
   // The listing does name a provider, but the pin can be dragged anywhere the user's own searches
@@ -232,7 +233,7 @@ export default function ListingDetail() {
   const geoUnresolved = !hasGeo && listing?.latitude === -1;
 
   // Null for a listing Fredy could not place, which is what hides the block on the page.
-  const lagecheckHref = lagecheckUrl(listing ?? {});
+  const lagecheckHref = isHidden('lagecheck') ? null : lagecheckUrl(listing ?? {});
 
   // Where the map opens. Without coordinates - the case pin dropping exists for - the user's own
   // reference address is the best guess at the right part of the country; failing that, the map's
@@ -597,22 +598,24 @@ export default function ListingDetail() {
             />
           </div>
 
-          <div className="listing-detail__sec--workspace">
-            <PhoneCollapse
-              enabled={phone}
-              title={t('listing.detail.workspaceTitle')}
-              hint={notesDraft ? t('listing.detail.notesTitle') : undefined}
-            >
-              <ListingWorkspace
-                listingId={listingId}
-                notesDraft={notesDraft}
-                onNotesChange={setNotesDraft}
-                onSaveNotes={handleSaveNotes}
-                notesSaving={notesSaving}
-                notesDirty={(notesDraft ?? '') !== (listing.notes ?? '')}
-              />
-            </PhoneCollapse>
-          </div>
+          {!isHidden('workspace') && (
+            <div className="listing-detail__sec--workspace">
+              <PhoneCollapse
+                enabled={phone}
+                title={t('listing.detail.workspaceTitle')}
+                hint={notesDraft ? t('listing.detail.notesTitle') : undefined}
+              >
+                <ListingWorkspace
+                  listingId={listingId}
+                  notesDraft={notesDraft}
+                  onNotesChange={setNotesDraft}
+                  onSaveNotes={handleSaveNotes}
+                  notesSaving={notesSaving}
+                  notesDirty={(notesDraft ?? '') !== (listing.notes ?? '')}
+                />
+              </PhoneCollapse>
+            </div>
+          )}
         </div>
 
         <aside className="listing-detail__rail">
@@ -628,7 +631,7 @@ export default function ListingDetail() {
             <ListingOrigin listing={listing} />
           </div>
 
-          {!hiddenSections.includes('finance') && (
+          {!isHidden('finance') && (
             <div className="listing-detail__sec--finance">
               <ListingFinanceCard listing={listing} />
 
@@ -662,7 +665,7 @@ export default function ListingDetail() {
 
           {/* A narrow list of departures, which is why it belongs beside the map rather than under
               it: given the main column's width it would squeeze the map into half of it. */}
-          {hasGeo && !hiddenSections.includes('transit') && (
+          {hasGeo && !isHidden('transit') && (
             <div className="listing-detail__sec--transit">
               <PhoneCollapse enabled={phone} title={t('transit.nearbyTitle')}>
                 <section className="listing-card">

@@ -8,6 +8,7 @@ import { IconDelete, IconRefresh } from '@douyinfe/semi-icons';
 import { IconCopy, IconMore } from '../icons/StrokeIcons.jsx';
 
 import ExternalListingLink from './ExternalListingLink.jsx';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
 
 import './ListingActions.less';
@@ -49,6 +50,7 @@ export default function ListingActions({
   onDelete,
 }) {
   const t = useTranslation();
+  const isHidden = useHiddenSections();
 
   // Only offered where it can do something: the alive-checker marked this one gone, and the user
   // is presumably looking at the ad that says otherwise. Not in the hidden view, where the row is
@@ -80,23 +82,24 @@ export default function ListingActions({
   // is what a listing is opened for, and as one icon among three it was looked for rather than
   // seen. A table row has no room for the word, so it keeps the icon with its name on hover.
   const applyLabel = t('listings.tooltipApplication');
-  const apply = isHiddenView ? null : density === 'card' ? (
-    <button type="button" className="listingActions__apply" onClick={() => onApplication?.(listing)}>
-      <IconCopy />
-      <span className="listingActions__applyLabel">{applyLabel}</span>
-    </button>
-  ) : (
-    <Tooltip content={applyLabel}>
-      <button
-        type="button"
-        className="listingActions__button"
-        aria-label={applyLabel}
-        onClick={() => onApplication?.(listing)}
-      >
+  const apply =
+    isHiddenView || isHidden('application') ? null : density === 'card' ? (
+      <button type="button" className="listingActions__apply" onClick={() => onApplication?.(listing)}>
         <IconCopy />
+        <span className="listingActions__applyLabel">{applyLabel}</span>
       </button>
-    </Tooltip>
-  );
+    ) : (
+      <Tooltip content={applyLabel}>
+        <button
+          type="button"
+          className="listingActions__button"
+          aria-label={applyLabel}
+          onClick={() => onApplication?.(listing)}
+        >
+          <IconCopy />
+        </button>
+      </Tooltip>
+    );
 
   return (
     <div className={`listingActions listingActions--${density}`} role="group" aria-label={t('listings.actionsLabel')}>

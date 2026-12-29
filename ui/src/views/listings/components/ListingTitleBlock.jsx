@@ -6,6 +6,7 @@
 import { RadioGroup, Radio, Typography } from '@douyinfe/semi-ui-19';
 import { IconMapPin } from '@douyinfe/semi-icons';
 
+import { useHiddenSections } from '../../../hooks/useHiddenSections.js';
 import AddressEditor from './AddressEditor.jsx';
 import StatusControl from '../../../components/listings/StatusControl.jsx';
 import { statusOptions } from '../../../components/listings/statusOptions.js';
@@ -40,6 +41,7 @@ const NO_STATUS = '__none__';
 export default function ListingTitleBlock({ listing, wide, onSaveAddress, onPickOnMap, onStatusChange }) {
   const t = useTranslation();
   const locale = useLocale();
+  const isHidden = useHiddenSections();
   const status = listing?.status?.status ?? null;
   const setAt = listing?.status?.setAt;
 
@@ -65,34 +67,36 @@ export default function ListingTitleBlock({ listing, wide, onSaveAddress, onPick
           <AddressEditor isManual={listing?.address_is_manual === 1} onSave={onSaveAddress} onPickOnMap={onPickOnMap} />
         </div>
 
-        <div className="listing-title__status">
-          {wide && <span className="listing-title__status-caption">{t('listings.status.statusLabel')}</span>}
-          {wide ? (
-            <RadioGroup
-              className="listing-segmented listing-title__segment"
-              type="button"
-              value={status ?? NO_STATUS}
-              onChange={(event) => {
-                const next = event.target.value;
-                onStatusChange(next === NO_STATUS ? null : next);
-              }}
-              aria-label={t('listings.status.statusLabel')}
-            >
-              {statusOptions(t).map((option) => (
-                <Radio key={option.value ?? NO_STATUS} value={option.value ?? NO_STATUS}>
-                  {option.label}
-                </Radio>
-              ))}
-            </RadioGroup>
-          ) : (
-            <StatusControl status={status} onChange={onStatusChange} />
-          )}
-          {setAt && (
-            <Text size="small" type="tertiary" className="listing-title__status-set">
-              {t('listing.detail.statusSetAt', { date: timeService.format(setAt, true, locale) })}
-            </Text>
-          )}
-        </div>
+        {!isHidden('status') && (
+          <div className="listing-title__status">
+            {wide && <span className="listing-title__status-caption">{t('listings.status.statusLabel')}</span>}
+            {wide ? (
+              <RadioGroup
+                className="listing-segmented listing-title__segment"
+                type="button"
+                value={status ?? NO_STATUS}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  onStatusChange(next === NO_STATUS ? null : next);
+                }}
+                aria-label={t('listings.status.statusLabel')}
+              >
+                {statusOptions(t).map((option) => (
+                  <Radio key={option.value ?? NO_STATUS} value={option.value ?? NO_STATUS}>
+                    {option.label}
+                  </Radio>
+                ))}
+              </RadioGroup>
+            ) : (
+              <StatusControl status={status} onChange={onStatusChange} />
+            )}
+            {setAt && (
+              <Text size="small" type="tertiary" className="listing-title__status-set">
+                {t('listing.detail.statusSetAt', { date: timeService.format(setAt, true, locale) })}
+              </Text>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

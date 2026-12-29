@@ -19,7 +19,7 @@ export default function JobTag({ listing }) {
   const jobs = useSelector((state) => state.jobsData.jobs);
   if (!listing.job_name || !(jobs?.length > 1)) return null;
   return (
-    <span className={`jobTag jobTag--${jobColorOf(listing.job_id, jobs)}`} title={listing.job_name}>
+    <span className={`jobTag jobColor--${jobColorOf(listing.job_id, jobs)}`} title={listing.job_name}>
       {listing.job_name}
     </span>
   );
