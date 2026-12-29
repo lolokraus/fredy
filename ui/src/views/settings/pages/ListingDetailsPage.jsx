@@ -20,6 +20,7 @@ const SECTIONS = [
   { id: 'finance', labelKey: 'settings.detailSectionFinance' },
   { id: 'transit', labelKey: 'transit.nearbyTitle' },
   { id: 'market', labelKey: 'settings.detailSectionMarket' },
+  { id: 'scam', labelKey: 'settings.detailSectionScam' },
   { id: 'travelTime', labelKey: 'travelTime.title' },
   { id: 'lagecheck', labelKey: 'lagecheck.title' },
   { id: 'status', labelKey: 'listings.status.statusLabel' },

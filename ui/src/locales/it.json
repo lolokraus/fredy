@@ -992,6 +992,7 @@
   "settings.detailSectionsHelp": "Togli la spunta a ciò che non vuoi vedere nella pagina dell'annuncio e nell'elenco. Non viene eliminato nulla, nemmeno note e documenti.",
   "settings.detailSectionFinance": "Finanziamento",
   "settings.detailSectionMarket": "Prezzo rispetto alla zona e rendimento",
+  "settings.detailSectionScam": "Avvisi di truffa",
   "settings.detailSectionWorkspace": "Note e documenti",
   "settings.listingDeletion": "Eliminazione degli annunci",
   "settings.listingDeletionHelp": "Scegli la modalità di eliminazione predefinita. L'eliminazione soft li nasconde senza riscansionarli; quella definitiva li rimuove dal database.",

@@ -7,6 +7,7 @@ import { Tooltip } from '@douyinfe/semi-ui-19';
 import { IconAlertTriangle } from '@douyinfe/semi-icons';
 
 import { readScamVerdict } from '../../services/listings/scamSignals.js';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
 
 import './ScamBadge.less';
@@ -37,9 +38,10 @@ import './ScamBadge.less';
  */
 export default function ScamBadge({ listing, variant = 'inline' }) {
   const t = useTranslation();
+  const isHidden = useHiddenSections();
   const verdict = readScamVerdict(listing);
 
-  if (!verdict.suspicious) {
+  if (!verdict.suspicious || isHidden('scam')) {
     return null;
   }
 

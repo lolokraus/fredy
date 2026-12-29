@@ -39,7 +39,7 @@ describe('POST /api/user/settings/hidden-detail-sections', () => {
 
   it('stores known sections for the user', async () => {
     expect(await post(['finance', 'transit'])).toBe(200);
-    expect(await post(['travelTime', 'lagecheck', 'status', 'application', 'workspace', 'market'])).toBe(200);
+    expect(await post(['travelTime', 'lagecheck', 'status', 'application', 'workspace', 'market', 'scam'])).toBe(200);
     expect(saved[0]).toEqual({ settings: { hidden_detail_sections: ['finance', 'transit'] }, userId: 'alice' });
   });
 

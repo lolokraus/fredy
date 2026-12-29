@@ -992,6 +992,7 @@
   "settings.detailSectionsHelp": "Desmarca lo que no quieras ver en la página del anuncio ni en la lista. No se elimina nada, tampoco notas ni documentos.",
   "settings.detailSectionFinance": "Financiación",
   "settings.detailSectionMarket": "Precio comparado con la zona y rentabilidad",
+  "settings.detailSectionScam": "Avisos de estafa",
   "settings.detailSectionWorkspace": "Notas y documentos",
   "settings.listingDeletion": "Borrado de anuncios",
   "settings.listingDeletionHelp": "Elige el modo de borrado por defecto. El borrado blando los oculta sin volver a rastrearlos; el definitivo los quita de la base de datos.",

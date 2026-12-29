@@ -992,6 +992,7 @@
   "settings.detailSectionsHelp": "Untick what you do not want to see, on the listing page and in the list. Nothing is deleted, notes and documents included.",
   "settings.detailSectionFinance": "Financing",
   "settings.detailSectionMarket": "Price compared with the area and yield",
+  "settings.detailSectionScam": "Scam warnings",
   "settings.detailSectionWorkspace": "Notes and documents",
   "settings.listingDeletion": "Listing deletion",
   "settings.listingDeletionHelp": "Choose the default deletion mode. Soft delete hides them without re-scraping; hard delete removes them from the database.",

@@ -523,9 +523,11 @@ export default function ListingDetail() {
       {/* Before everything, full width. Somebody who is about to be defrauded should meet the
           warning before they start liking the flat, and a warning that sits below the fold in one
           of two columns is not a warning. */}
-      <div className="listing-detail__scam">
-        <ScamPanel listing={listing} onChange={() => actions.listingsData.getListing(listingId)} />
-      </div>
+      {!isHidden('scam') && (
+        <div className="listing-detail__scam">
+          <ScamPanel listing={listing} onChange={() => actions.listingsData.getListing(listingId)} />
+        </div>
+      )}
 
       <ListingActionBar
         listing={listing}

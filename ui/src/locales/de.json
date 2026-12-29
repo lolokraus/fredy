@@ -992,6 +992,7 @@
   "settings.detailSectionsHelp": "Entferne den Haken bei allem, was du auf der Inseratseite und in der Liste nicht sehen willst. Gelöscht wird nichts, auch keine Notizen und Dokumente.",
   "settings.detailSectionFinance": "Finanzierung",
   "settings.detailSectionMarket": "Preisvergleich mit der Umgebung und Rendite",
+  "settings.detailSectionScam": "Betrugswarnungen",
   "settings.detailSectionWorkspace": "Notizen und Dokumente",
   "settings.listingDeletion": "Inserate löschen",
   "settings.listingDeletionHelp": "Wähle den Standard-Löschmodus. Soft Delete blendet Inserate aus ohne erneutes Scraping; Hard Delete entfernt sie aus der Datenbank.",

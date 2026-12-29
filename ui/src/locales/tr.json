@@ -952,6 +952,7 @@
   "settings.detailSectionsHelp": "İlan sayfasında ve listede görmek istemediklerinin işaretini kaldır. Notlar ve belgeler dahil hiçbir şey silinmez.",
   "settings.detailSectionFinance": "Finansman",
   "settings.detailSectionMarket": "Bölgeyle fiyat karşılaştırması ve getiri",
+  "settings.detailSectionScam": "Dolandırıcılık uyarıları",
   "settings.detailSectionWorkspace": "Notlar ve belgeler",
   "settings.listingDeletion": "İlan silme",
   "settings.listingDeletionHelp": "Varsayılan silme modunu seçin. Yumuşak silme, yeniden taramadan onları gizler; kalıcı silme, veritabanından kaldırır.",

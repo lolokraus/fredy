@@ -992,6 +992,7 @@
   "settings.detailSectionsHelp": "Décochez ce que vous ne voulez pas voir sur la page d’annonce et dans la liste. Rien n’est supprimé, ni notes ni documents.",
   "settings.detailSectionFinance": "Financement",
   "settings.detailSectionMarket": "Prix comparé au quartier et rendement",
+  "settings.detailSectionScam": "Alertes d’arnaque",
   "settings.detailSectionWorkspace": "Notes et documents",
   "settings.listingDeletion": "Suppression des annonces",
   "settings.listingDeletionHelp": "Choisissez le mode de suppression par défaut. La suppression réversible masque les annonces sans qu'elles soient collectées de nouveau ; la suppression définitive les retire de la base de données.",
