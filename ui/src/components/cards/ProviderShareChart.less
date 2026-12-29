@@ -1,0 +1,64 @@
+@import '../../tokens.less';
+
+.providerShare {
+  display: flex;
+  flex-direction: column;
+  gap: @space-3;
+
+  /* One bar split by portal, with a hairline of the page between the segments. */
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+  }
+
+  &__segment {
+    flex-basis: 0;
+    border-radius: 2px;
+  }
+
+  &__single {
+    margin: 0;
+    font-size: @text-base;
+    color: @color-muted;
+  }
+
+  /* Two columns, so five portals do not turn into a tall list beside the chart above. */
+  &__legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px @space-6;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    min-width: 0;
+    font-size: @text-sm;
+  }
+
+  &__swatch {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: @color-text;
+  }
+
+  &__value {
+    flex: none;
+    color: @color-muted;
+  }
+}

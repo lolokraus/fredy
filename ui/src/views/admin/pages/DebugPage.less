@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+.debugPage {
+  &__usage {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    margin-bottom: @space-4;
+
+    .semi-progress {
+      flex: 1;
+    }
+
+    /* Red while capture is running - and only here, not globally: the bar measures a store that
+       fills up, and this is the one place in the application where progress shows something
+       unwanted. */
+    .semi-progress-track-inner {
+      background: @color-error !important;
+    }
+  }
+
+  &__usageText {
+    flex: none;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    flex-wrap: wrap;
+  }
+
+  /* The overflow menu belongs to neither button and therefore stands at the right edge, not as a
+     third one in the row. */
+  &__overflow {
+    margin-left: auto;
+  }
+
+  &__modalFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: @space-2;
+  }
+}

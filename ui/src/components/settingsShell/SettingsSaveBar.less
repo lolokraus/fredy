@@ -1,0 +1,75 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/* Flat: a surface with a hairline, like every other box in the interface. It floats over the page,
+   but the opaque surface is what separates it from the content scrolling underneath; a heavy
+   shadow on top of that made it the loudest thing on a page whose subject is the form above it. */
+.settingsSaveBar {
+  position: sticky;
+  // Not at 0: the bar floats a little above the window edge instead of sticking to it.
+  bottom: @space-4;
+  // Below every Semi portal (modal 1000, toast 1010, dropdown 1050), above the page content.
+  z-index: 5;
+  box-sizing: border-box;
+  // A minimum, not a fixed height: most pages put one line in it, but the system page's long
+  // `note` and the job form's readiness list may wrap instead of being cut off.
+  min-height: 56px;
+  padding: @space-2 @space-3 @space-2 @space-4;
+  margin-top: @space-6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: @space-3;
+  background: @color-surface;
+  border: 1px solid @color-border-bright;
+  border-radius: @radius-card;
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: @space-2;
+    font-size: @text-sm;
+    color: @color-text;
+  }
+
+  // Amber carries only the dot; the words stay in the text colour, where amber itself would not
+  // reach AA against the surface in the light theme.
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: @radius-pill;
+    background: @color-warning;
+    flex: none;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    flex: none;
+  }
+
+  /*
+   * On a phone the two buttons do not fit beside each other once the Save names what it writes -
+   * "Kaufdaten speichern" and "Verwerfen" come to more than a 375px card is wide. `flex: none` on
+   * the pair meant they overflowed the bar rather than wrapping. Given the whole line and allowed
+   * to grow, they sit side by side where there is room and stack where there is not.
+   */
+  @media (max-width: 600px) {
+    &__actions {
+      flex: 1 0 100%;
+      flex-wrap: wrap;
+    }
+
+    &__discard,
+    &__save {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+}

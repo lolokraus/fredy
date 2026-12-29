@@ -1,0 +1,32 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+/* What a connected client may do, as a pill. The tint and the edge carry the level, the words stay
+   in the text colour - the same rule as every status pill, because amber words on their own amber
+   tint fall below AA in one theme or the other. Writing is the level worth noticing, so it is the
+   one with a colour; reading is a plain pill. */
+.accessTag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 @space-3;
+  border-radius: @radius-pill;
+  font-size: @text-xs;
+  font-weight: @weight-medium;
+  line-height: 1;
+  white-space: nowrap;
+  color: @color-text;
+
+  &--write {
+    background: rgb(@color-warning-rgb / 12%);
+    border: 1px solid rgb(@color-warning-rgb / 40%);
+  }
+
+  &--read {
+    border: 1px solid @color-border-bright;
+  }
+}

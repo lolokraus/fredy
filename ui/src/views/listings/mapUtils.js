@@ -3,6 +3,8 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
+import { parseCommuteFilter } from '../../components/transit/travelTimeFormat.js';
+
 /**
  * Calculates the great-circle distance between two points on a sphere using the Haversine formula.
  *
@@ -33,6 +35,47 @@ export const distanceMeters = (lat1, lon1, lat2, lon2) => {
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
   return Math.round(R * c * 10) / 10;
+};
+
+/**
+ * Coordinates are compared at six decimals, about 11 cm. Two listings geocoded to the same address
+ * come back with byte-identical coordinates, so this only guards against float noise - listings a
+ * few metres apart stay separate pins.
+ */
+const POSITION_PRECISION = 6;
+
+/**
+ * Groups listings that sit on the exact same spot.
+ *
+ * Several flats in one building, or a whole town's worth of listings that could only be geocoded to
+ * the town centre, end up as one pin with the others hidden underneath it. Grouping them lets a
+ * single marker page through all of them.
+ *
+ * Listings without usable coordinates are dropped - they have no place on the map.
+ *
+ * @param {Array<{latitude: number, longitude: number}>} listings
+ * @returns {Array<{lat: number, lng: number, listings: object[]}>} Groups in the order their first
+ * listing appeared.
+ */
+export const groupListingsByPosition = (listings) => {
+  const groups = new Map();
+
+  for (const listing of listings || []) {
+    const { latitude, longitude } = listing;
+    if (latitude == null || longitude == null || latitude === -1 || longitude === -1) {
+      continue;
+    }
+
+    const key = `${latitude.toFixed(POSITION_PRECISION)},${longitude.toFixed(POSITION_PRECISION)}`;
+    const group = groups.get(key);
+    if (group) {
+      group.listings.push(listing);
+    } else {
+      groups.set(key, { lat: latitude, lng: longitude, listings: [listing] });
+    }
+  }
+
+  return [...groups.values()];
 };
 
 /**
@@ -127,4 +170,55 @@ export const getBoundsFromCoords = (coords, padding = 0.1) => {
     [minLng - lngDiff * padding, minLat - latDiff * padding],
     [maxLng + lngDiff * padding, maxLat + latDiff * padding],
   ];
+};
+
+/**
+ * How many of the map's filters are hiding pins right now.
+ *
+ * What the folded panel on a phone shows on its heading, for the reason `FilterButton` gives: a
+ * filter left on behind a closed panel otherwise explains an emptier map with nothing on screen to
+ * say so. The filters live in the address bar and survive the trip to a listing and back, so the
+ * panel folding shut on the way back is exactly when this matters.
+ *
+ * Counted is what `filterListings` and the job selection actually apply, and nothing else. The
+ * distance ring recolours pins rather than hiding them, so it is not a filter in this sense. A
+ * commute value the parser rejects hides nothing and does not count, and the price range is one
+ * filter whichever of its two ends is set.
+ *
+ * @param {Object} filters
+ * @param {string|null} filters.jobId
+ * @param {string|null} filters.commute - The `commute` URL value, e.g. `transit:30`.
+ * @param {number|null} filters.priceMin - The `priceMin` URL value, null when absent.
+ * @param {number|null} filters.priceMax - The `priceMax` URL value, null when absent.
+ * @returns {number}
+ */
+export const countActiveMapFilters = ({ jobId, commute, priceMin, priceMax }) => {
+  const bounded = (value) => Number.isFinite(value) && value > 0;
+  const active = [jobId != null, parseCommuteFilter(commute) != null, bounded(priceMin) || bounded(priceMax)];
+  return active.filter(Boolean).length;
+};
+
+/**
+ * Whether a listing is reachable within the map's commute ceiling.
+ *
+ * The same question the listings overview asks the server, answered from the travel times the map
+ * already has: a ceiling in one mode, and when the value names an address, from that address only.
+ * A listing that has not been routed yet has nothing to answer with and fails, as it does there.
+ *
+ * @param {Array<Object>|null|undefined} travelTimes - The listing's stored travel times, one per
+ *   address, each carrying its `label` and a `{minutes}` per mode.
+ * @param {string|null|undefined} commute - The `commute` URL value, e.g. `transit:30:Work`.
+ * @returns {boolean} `true` without a usable ceiling, which hides nothing.
+ */
+export const withinCommute = (travelTimes, commute) => {
+  const parsed = parseCommuteFilter(commute);
+  if (parsed == null) {
+    return true;
+  }
+  return (Array.isArray(travelTimes) ? travelTimes : []).some(
+    (entry) =>
+      (parsed.label == null || entry?.label === parsed.label) &&
+      entry?.[parsed.mode]?.minutes != null &&
+      entry[parsed.mode].minutes <= parsed.maxMinutes,
+  );
 };

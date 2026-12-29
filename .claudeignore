@@ -1,0 +1,10 @@
+node_modules/
+ui/public/
+db/*.json
+db/*.db*
+pnpm-debug.log
+.DS_Store
+.idea
+.vscode
+tools/release/config.json
+.agents

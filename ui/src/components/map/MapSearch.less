@@ -1,0 +1,78 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/*
+ * The address box that floats on the map.
+ *
+ * Dressed as the panels beside it rather than as a plain input: the same map-panel surface, hairline
+ * and radius, so the corner reads as one set of map furniture instead of a form control that
+ * happened to land on a map. No blur and no shadow, like the panels. Semi draws the border on
+ * `.semi-input-wrapper`, which is why the colours are set there and not on the root; two classes
+ * and `!important`, because the global field rules carry it too.
+ */
+.mapSearch {
+  width: 100%;
+  min-width: 0;
+
+  &__field {
+    width: 100%;
+  }
+
+  .semi-input-wrapper {
+    // The height of the expand button, so a map with both has a flush top row.
+    height: @control-md;
+    background: @color-map-panel !important;
+    border: 1px solid @color-map-panel-border !important;
+    border-radius: @radius-card !important;
+
+    &:hover {
+      border-color: @color-border-bright !important;
+    }
+
+    &.semi-input-wrapper-focus {
+      border-color: @color-muted !important;
+    }
+  }
+
+  .semi-input {
+    background: transparent;
+    color: @color-text;
+    font-size: @text-sm;
+  }
+
+  .semi-input-prefix {
+    color: @color-muted;
+  }
+}
+
+/*
+ * The suggestion list, as every menu in the app is drawn: a raised surface with a hairline.
+ *
+ * An address runs long - "Musterstraße 12, 40210 Düsseldorf, Nordrhein-Westfalen" - and Semi caps
+ * an option at the trigger's width and clips it. The panel is allowed to grow instead, up to a
+ * width that still fits a phone.
+ */
+.mapSearch__dropdown {
+  .semi-autocomplete-option-list {
+    background: @color-elevated;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-card;
+    max-width: min(420px, calc(100vw - 24px));
+  }
+
+  .semi-autocomplete-option {
+    color: @color-text;
+    font-size: @text-sm;
+    white-space: normal;
+    line-height: 1.4;
+
+    &:hover,
+    &-focused {
+      background: @color-fill-1;
+    }
+  }
+}

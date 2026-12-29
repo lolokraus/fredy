@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+@job-action-icon: 16px;
+
+.jobActions {
+  display: flex;
+  align-items: center;
+  gap: @space-1;
+  flex-shrink: 0;
+
+  /* The line icons are sized by the font around them, and a small button's 13px drew them a size
+     below Semi's own glyphs next to them. */
+  svg {
+    font-size: @job-action-icon;
+  }
+
+  /* Outlined, the icon in the muted tone and the word in the text colour. This page has one
+     primary action, "New job" up in the headline, and a solid button on every card would compete
+     with it for the same job. */
+  &__run {
+    margin-right: @space-1;
+
+    &:not(.semi-button-disabled) svg {
+      color: @color-muted;
+    }
+  }
+
+  /* Round and muted until pointed at, the listing card's tools: the job is the content and these
+     are things to do to it. */
+  &__icon.semi-button {
+    border-radius: @radius-pill;
+  }
+}
+
+/* The menu renders in a portal, so this cannot live inside .jobActions above. Its panel is the
+   app's one dropdown surface from Index.less.
+
+   Semi caps an item at 280px, which folded "delete all listings found by this job" onto a second
+   line. The menu is the one place these two actions are spelled out rather than drawn as an icon,
+   so the sentence stays on one line and the panel grows to fit it. */
+.jobActions__menu {
+  .semi-dropdown-item {
+    max-width: none;
+    white-space: nowrap;
+  }
+}

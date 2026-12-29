@@ -7,11 +7,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Mock external deps BEFORE importing the module under test.
 vi.mock('node-fetch', () => ({ default: vi.fn() }));
+// The adapter lets one call a second through per chat, which Telegram wants and no case here
+// asserts. Left in, it costs this file a second per message sent.
+vi.mock('p-throttle', () => ({ default: () => (fn) => fn }));
 vi.mock('../../lib/services/storage/jobStorage.js', () => ({
   getJob: (jobKey) => ({ id: jobKey, name: jobKey }),
 }));
 vi.mock('../../lib/services/markdown.js', () => ({
-  markdown2Html: () => '',
+  readAdapterReadme: () => '',
 }));
 
 // Helpers to build mock fetch responses.
@@ -75,6 +78,34 @@ const baseConfig = {
   id: 'telegram',
   fields: { token: 'TKN', chatId: '999' },
 };
+
+describe('telegram send() - HTML escaping', () => {
+  it('escapes quotes so a scraped link cannot close the href attribute', async () => {
+    mockNodeFetch.mockResolvedValueOnce(jsonOk());
+
+    await send({
+      serviceName: 'immowelt',
+      newListings: [
+        {
+          id: 'a',
+          title: `Tom's "flat"`,
+          link: "https://example.com/a'><b>x</b>",
+          address: 'Addr',
+          price: '500€',
+          size: '50m²',
+        },
+      ],
+      notificationConfig: [baseConfig],
+      jobKey: 'Berlin',
+    });
+
+    const [, opts] = mockNodeFetch.mock.calls[0];
+    const body = JSON.parse(opts.body);
+    const html = body.text ?? body.caption;
+    expect(html).toContain("<a href='https://example.com/a&#39;&gt;&lt;b&gt;x&lt;/b&gt;'>");
+    expect(html).toContain('Tom&#39;s &quot;flat&quot;');
+  });
+});
 
 describe('telegram send() - HTTP URL path (default for .jpg / .png)', () => {
   it('POSTs JSON to sendPhoto for a .jpg image URL', async () => {
@@ -391,25 +422,67 @@ describe('telegram send() - multiple chat IDs', () => {
 });
 
 describe('telegram send() - config validation', () => {
-  it('throws when telegram adapter config is missing', () => {
-    expect(() =>
+  it('throws when telegram adapter config is missing', async () => {
+    await expect(
       send({
         serviceName: 's',
         newListings: [],
         notificationConfig: [],
         jobKey: 'k',
       }),
-    ).toThrow(/configuration missing/);
+    ).rejects.toThrow(/configuration missing/);
   });
 
-  it('throws when token or chatId is missing', () => {
-    expect(() =>
+  it('throws when token or chatId is missing', async () => {
+    await expect(
       send({
         serviceName: 's',
         newListings: [],
         notificationConfig: [{ id: 'telegram', fields: { token: '' } }],
         jobKey: 'k',
       }),
-    ).toThrow(/token.*chatId/);
+    ).rejects.toThrow(/token.*chatId/);
   });
+});
+
+describe('telegram send() - custom API url', () => {
+  const listing = {
+    id: '1',
+    title: 'Flat',
+    link: 'https://ex.com',
+    address: 'Berlin',
+    price: '800',
+    size: '50',
+    image: null,
+  };
+
+  async function sendWith(apiUrl) {
+    mockNodeFetch.mockResolvedValue(jsonOk());
+    await send({
+      serviceName: 'immoscout',
+      newListings: [listing],
+      notificationConfig: [{ id: 'telegram', fields: { token: 'TKN', chatId: '999', apiUrl } }],
+      jobKey: 'Berlin',
+    });
+    return mockNodeFetch.mock.calls[0][0];
+  }
+
+  it('uses a configured relay url', async () => {
+    expect(await sendWith('https://relay.example.com')).toBe('https://relay.example.com/botTKN/sendMessage');
+  });
+
+  it('strips trailing slashes from the relay url', async () => {
+    expect(await sendWith('https://relay.example.com//')).toBe('https://relay.example.com/botTKN/sendMessage');
+  });
+
+  it('accepts a relay url with a path prefix', async () => {
+    expect(await sendWith('https://relay.example.com/tg')).toBe('https://relay.example.com/tg/botTKN/sendMessage');
+  });
+
+  it.each([undefined, null, '', '   ', 'not a url', 'ftp://relay.example.com', 42])(
+    'falls back to the official API for %p',
+    async (apiUrl) => {
+      expect(await sendWith(apiUrl)).toBe('https://api.telegram.org/botTKN/sendMessage');
+    },
+  );
 });

@@ -3,77 +3,83 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { UserGuide } from '@douyinfe/semi-ui-19';
-import { useScreenWidth } from '../../hooks/screenWidth';
-import heart from '../../assets/heart.png';
-import newsConfig from '../../assets/news/news.json';
+import { useEffect, useMemo, useState } from 'react';
+
+import { newestVersion, selectUnseenRelease } from '../../services/news/newsSelection.js';
 import { useActions, useSelector } from '../../services/state/store';
-
-import './NewsModal.less';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
+import { ReleaseNotesDialog } from './newsContent.jsx';
 
-const newsMedia = import.meta.glob('../../assets/news/*', { eager: true, query: '?url', import: 'default' });
-
+/**
+ * The release notes of the version somebody just upgraded to, shown once.
+ *
+ * Keyed by release version rather than by a hash of the current payload, so the marker stored in
+ * the user settings says which notes have been shown, whatever happened in between.
+ *
+ * @returns {React.ReactElement|null}
+ */
 const NewsModal = () => {
   const t = useTranslation();
-  const screenWidth = useScreenWidth();
-  const newsHash = useSelector((state) => state.userSettings.settings.news_hash);
+  const lastSeen = useSelector((state) => state.userSettings.settings.news_last_seen_version);
   const userSettingsLoaded = useSelector((state) => state.userSettings.loaded);
   const pois = useSelector((state) => state.tracking.pois);
+  const releases = useSelector((state) => state.news.releases);
   const actions = useActions();
 
-  if (newsConfig == null || newsConfig.content == null || newsConfig.content.length === 0 || screenWidth <= 768) {
-    return null;
-  }
+  // Closing the dialog is a decision the user just made; remembering it is a request that can
+  // fail. Those were the same thing before - visibility was read straight off the stored marker -
+  // so any rejected write (a 403, a database error) left the dialog on screen with no way past it,
+  // and the rejection itself went unhandled.
+  const [dismissed, setDismissed] = useState(false);
 
-  const steps = newsConfig.content.map((item) => ({
-    title: (
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <img src={heart} width="30" alt="Fredy Logo" style={{ marginRight: '10px' }} />
-        <b>{item.title}</b>
-      </div>
-    ),
-    description: (
-      <div style={{ textAlign: 'left' }}>
-        {item.media &&
-          newsMedia[`../../assets/news/${item.media}`] &&
-          (item.media.includes('mp4') ? (
-            <video controls width="500">
-              <source src={newsMedia[`../../assets/news/${item.media}`]} type="video/mp4" />
-              {t('news.videoFallback')}
-            </video>
-          ) : (
-            <img
-              src={newsMedia[`../../assets/news/${item.media}`]}
-              alt={item.title}
-              style={{ width: '100%', marginBottom: 10, borderRadius: 4 }}
-            />
-          ))}
-        <p dangerouslySetInnerHTML={{ __html: item.text }} />
-      </div>
-    ),
-  }));
+  const newest = useMemo(() => newestVersion(releases), [releases]);
+  const unseen = useMemo(() => selectUnseenRelease(releases, lastSeen), [releases, lastSeen]);
+
+  // Somebody who has no marker at all is new here. Rather than greeting them with the history of a
+  // product they have not used yet, record where they came in and say nothing. Until the releases
+  // have arrived from GitHub there is no `newest`, so nothing is recorded early.
+  useEffect(() => {
+    if (!userSettingsLoaded || newest == null) {
+      return;
+    }
+    if (lastSeen == null || String(lastSeen).length === 0) {
+      actions.userSettings.setNewsLastSeenVersion(newest).catch((error) => {
+        console.warn('Could not record the news starting point for this user.', error);
+      });
+    }
+  }, [userSettingsLoaded, lastSeen, newest, actions.userSettings]);
+
+  const visible = !dismissed && userSettingsLoaded && unseen != null;
 
   const handleClose = (poi) => {
-    actions.userSettings.setNewsHash(newsConfig.key);
+    setDismissed(true);
+    // Best effort: if the marker cannot be stored the news simply comes back on the next visit,
+    // which beats an error toast in front of someone who just closed a welcome dialog. The catch
+    // is what keeps it from surfacing as an unhandled rejection.
+    actions.userSettings.setNewsLastSeenVersion(newest).catch((error) => {
+      console.warn('Could not remember that the news were read.', error);
+    });
     if (poi) {
       actions.tracking.trackPoi(poi);
     }
   };
 
+  if (!visible) {
+    return null;
+  }
+
   return (
-    <UserGuide
-      mode="modal"
-      mask={true}
-      steps={steps}
-      visible={userSettingsLoaded && newsHash !== newsConfig.key}
-      onFinish={() => handleClose(pois.WELCOME_FINISHED)}
-      onSkip={() => handleClose(pois.WELCOME_SKIPPED)}
-      modalProps={{
-        width: '850px',
-      }}
+    <ReleaseNotesDialog
+      release={unseen}
+      eyebrow={t('news.updated')}
+      fromVersion={lastSeen}
+      doneLabel={t('news.sheetDone')}
+      onDone={() => handleClose(pois.WELCOME_FINISHED)}
+      onClose={() => handleClose(pois.WELCOME_SKIPPED)}
     />
   );
 };
+
+NewsModal.displayName = 'NewsModal';
 
 export default NewsModal;

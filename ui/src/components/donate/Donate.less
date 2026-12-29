@@ -1,0 +1,81 @@
+@import '../../tokens.less';
+
+/* The support row in the sidebar takes the shape of the other utility rows (`navigate__utility`).
+   The heart is the logo's own, a bitmap that carries its colour with it, so the row needs nothing
+   else to be found: no glow behind it, no animation. */
+.donate__heart-icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.donate {
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: @space-2 @space-2 0;
+  }
+
+  &__heart {
+    display: block;
+    height: auto;
+  }
+
+  &__title {
+    font-family: @font-ui;
+    font-size: @text-xl;
+    font-weight: @weight-strong;
+    letter-spacing: -0.01em;
+    color: @color-text;
+    margin: @space-4 0 @space-3;
+  }
+
+  &__paragraph {
+    font-size: @text-base;
+    line-height: 1.6;
+    color: @color-muted;
+    margin: 0 0 @space-3;
+  }
+
+  &__targets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: @space-2;
+    width: 100%;
+    margin: @space-5 0 @space-4;
+  }
+
+  &__target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: @space-1;
+    min-height: 72px;
+    padding: @space-3 @space-2;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-card;
+    background: transparent;
+    color: @color-text;
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    text-decoration: none;
+    transition:
+      background @transition-fast,
+      border-color @transition-fast;
+
+    &:hover {
+      background: @color-fill-1;
+      border-color: @color-muted;
+      color: @color-text;
+    }
+  }
+
+  &__fine {
+    font-size: @text-xs;
+    color: @color-muted;
+    margin: 0;
+  }
+}

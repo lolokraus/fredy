@@ -1,0 +1,224 @@
+/*
+ * The two palettes, and the only file in the app that is allowed to contain a colour.
+ *
+ * Everything else refers to a colour through the semantic names in tokens.less, which are thin
+ * aliases onto the custom properties defined here. That indirection is what makes a theme
+ * switchable at all: Less variables are resolved at build time, so a stylesheet that compiled a
+ * hex into a rule can never show a different one at runtime.
+ *
+ * The two blocks below are deliberately complete rather than one block plus a handful of
+ * overrides. A partial light theme silently inherits whichever value the author of a dark rule
+ * happened to pick, and the first token that gets added to one block and forgotten in the other
+ * is invisible until someone switches themes. Every name that exists in one exists in the other.
+ *
+ * Included once, from Index.less. tokens.less is imported by roughly forty stylesheets and must
+ * therefore stay free of rules, or these blocks ship forty times over.
+ *
+ * The selector is Semi UI's own theme attribute (`body[theme-mode]`), so one attribute drives both
+ * Semi's component styles and ours. Semi only recognises `dark`; `light` reads as its default.
+ *
+ * ---
+ *
+ * The dark palette is "Exposé": an almost neutral black with no more than a trace of warmth, so
+ * the listing photographs are what brings colour to a page. The previous palette was a brown
+ * near-black under warm off-white text, which next to the red accent read as a template rather
+ * than as a tool. Structure comes from hairlines and from the few steps between base, surface and
+ * hover, not from boxes, gradients or glows.
+ *
+ * Red is reserved: the primary action, the current week in the trend chart, and nothing that is
+ * merely selected. Everything a user picks (a navigation entry, a tab, a filter) is shown in the
+ * text colour instead, so the one red thing on a page is always the thing to press.
+ */
+
+:root {
+  // Backgrounds. Elevation runs lighter as it comes forward, in steps of a few percent.
+  --f-base: #11110f;
+  --f-surface: #181816;
+  --f-surface-rgb: 24 24 22;
+  --f-elevated: #1f1f1c;
+  // A selected row in a list: the sidebar's current page. The elevated step in this theme.
+  --f-selected: #1f1f1c;
+  // A hovered row, the current navigation entry, the fill behind chips and code.
+  --f-hover: #1c1c1a;
+  --f-solid: #2a2a27;
+  --f-border: #262624;
+  --f-border-bright: #363632;
+
+  // Accent. White on it is 4.75:1, over AA for every primary button.
+  --f-accent: #c8473a;
+  --f-accent-rgb: 200 71 58;
+  --f-accent-dim: #a83b30;
+  // The accent as text: the fill itself is under AA as text on the base, this step above is 7.2:1.
+  --f-accent-text: #ec8170;
+
+  // Text. 16.6:1, 7.7:1 and 3.6:1 on the base; the faint step is for icons and disabled text only.
+  --f-text: #f2f0ec;
+  --f-muted: #a9a59e;
+  --f-faint: #6f6c66;
+
+  // Semantic. Green means an advantage (cheaper than the area, service available), never a status.
+  --f-success: #74bb93;
+  --f-success-rgb: 116 187 147;
+  --f-success-dim: #1a3024;
+  --f-success-active: #62a37f;
+  --f-error: #e4705f;
+  --f-error-rgb: 228 112 95;
+  --f-error-dim: #4a1f1a;
+  --f-warning: #dba650;
+  --f-warning-rgb: 219 166 80;
+  --f-info: #82a5d6;
+  --f-info-rgb: 130 165 214;
+
+  // Fill overlays. Light on dark, dark on light: a white wash over a white card is nothing at all.
+  --f-fill-subtle: rgb(255 252 245 / 3%);
+  --f-fill-1: rgb(255 252 245 / 5%);
+  --f-fill-2: rgb(255 252 245 / 7%);
+  --f-fill-strong: rgb(255 252 245 / 11%);
+
+  // Text inputs: a field one step above the page with a drawn edge.
+  --f-input-bg: #181816;
+  --f-input-border: #363632;
+  // A field or a well inside a section panel. The panel is already the step above the page, so a
+  // field there in the input colour was the panel's own colour and read as nothing to type into:
+  // it sinks back to the page's tone instead.
+  --f-inset: #11110f;
+
+  // Scrims and shadows. Shadows only for things that float (menus, popovers, toasts).
+  --f-scrim: rgb(8 8 7 / 72%);
+  --f-shadow-sm: 0 2px 8px rgb(0 0 0 / 40%);
+  --f-shadow-md: 0 8px 24px -8px rgb(0 0 0 / 55%);
+  --f-shadow-lg: 0 18px 44px -12px rgb(0 0 0 / 65%);
+
+  // Category hues, for the few places that tell categories apart (finance series, job state).
+  --f-blue-text: #82a5d6;
+  --f-blue-border: #34485f;
+  --f-blue-bg: rgb(130 165 214 / 8%);
+  --f-orange-text: #d79a68;
+  --f-orange-text-rgb: 215 154 104;
+  --f-orange-border: #6b4a30;
+  --f-orange-bg: rgb(215 154 104 / 8%);
+  --f-green-text: #74bb93;
+  --f-green-border: #2f5543;
+  --f-green-bg: rgb(116 187 147 / 8%);
+  --f-purple-text: #a596c8;
+  --f-purple-text-rgb: 165 150 200;
+  --f-purple-border: #4a4266;
+  --f-purple-bg: rgb(165 150 200 / 8%);
+  --f-gray-text: #a9a59e;
+  --f-gray-border: #363632;
+  --f-gray-bg: rgb(169 165 158 / 7%);
+
+  // A greyscale ramp for shares and comparisons, brightest first. Five steps that differ in
+  // lightness rather than hue, so they stay apart for every kind of colour vision.
+  --f-chart-1: #d6d1c9;
+  --f-chart-2: #a29d95;
+  --f-chart-3: #77736c;
+  --f-chart-4: #55524c;
+  --f-chart-5: #3e3d39;
+
+  // The panels that float over the map, legible over cartography as well as over a page.
+  --f-map-panel: rgb(24 24 22 / 95%);
+  --f-map-panel-border: #2f2f2c;
+  --f-map-panel-text: #a9a59e;
+  --f-map-panel-strong: #ffffff;
+
+  // The theme picker's preview tiles show the *other* theme too, so both palettes stand in both
+  // blocks unchanged.
+  --f-preview-dark-bg: #11110f;
+  --f-preview-dark-line: #363632;
+  --f-preview-light-bg: #f6f6f4;
+  --f-preview-light-line: #d7d5d0;
+}
+
+body[theme-mode='light'] {
+  // An off-white page with white surfaces: fields and cards stand on it by a hair, the way they do
+  // on the dark page, without the sepia cast a paper tone gives every photograph next to it.
+  --f-base: #f6f6f4;
+  --f-surface: #ffffff;
+  --f-surface-rgb: 255 255 255;
+  --f-elevated: #ffffff;
+  // On white a selected row cannot rise further, so it sinks: a light grey step instead.
+  --f-selected: #e9e8e4;
+  // Inverted from dark on purpose: on a light page a hovered row comes forward by getting darker.
+  --f-hover: #eeeeeb;
+  --f-solid: #e6e5e1;
+  --f-border: #e4e3df;
+  --f-border-bright: #cfcdc8;
+
+  // Darker than the dark-theme accent: the same red falls below AA under white text on a light
+  // page. Same hue, one notch of lightness: white on it is 5.53:1.
+  --f-accent: #b83f32;
+  --f-accent-rgb: 184 63 50;
+  --f-accent-dim: #9c3529;
+
+  // On a light page the accent carries as text on its own: 5.11:1 on the base, 5.53:1 on white.
+  --f-accent-text: #b83f32;
+
+  --f-text: #191815;
+  --f-muted: #5e5b56;
+  --f-faint: #8e8a84;
+
+  // Darkened for contrast on a light page, each above 4.8:1 on the base. `-dim` is a fill rather than a foreground in both themes, so it
+  // inverts from a deep shade to a light tint instead of following its own hue down.
+  --f-success: #2d7656;
+  --f-success-rgb: 45 118 86;
+  --f-success-dim: #dcebe3;
+  --f-success-active: #25654a;
+  --f-error: #b23a3a;
+  --f-error-rgb: 178 58 58;
+  --f-error-dim: #f5dddb;
+  --f-warning: #8f6410;
+  --f-warning-rgb: 143 100 16;
+  --f-info: #2f6aa3;
+  --f-info-rgb: 47 106 163;
+
+  --f-fill-subtle: rgb(25 24 21 / 3%);
+  --f-fill-1: rgb(25 24 21 / 5%);
+  --f-fill-2: rgb(25 24 21 / 7%);
+  --f-fill-strong: rgb(25 24 21 / 11%);
+
+  --f-input-bg: #ffffff;
+  --f-input-border: #d6d4cf;
+  // White on the white panel: the drawn edge already sets a field apart in this theme.
+  --f-inset: #ffffff;
+
+  --f-scrim: rgb(25 24 21 / 40%);
+  --f-shadow-sm: 0 1px 3px rgb(25 24 21 / 8%);
+  --f-shadow-md: 0 8px 24px -8px rgb(25 24 21 / 14%);
+  --f-shadow-lg: 0 18px 44px -12px rgb(25 24 21 / 20%);
+
+  --f-blue-text: #2f6aa3;
+  --f-blue-border: #c9d6e4;
+  --f-blue-bg: rgb(47 106 163 / 7%);
+  --f-orange-text: #97592a;
+  --f-orange-text-rgb: 151 89 42;
+  --f-orange-border: #e7d4c0;
+  --f-orange-bg: rgb(151 89 42 / 7%);
+  --f-green-text: #2d7656;
+  --f-green-border: #c7dbcf;
+  --f-green-bg: rgb(45 118 86 / 7%);
+  --f-purple-text: #5f5498;
+  --f-purple-text-rgb: 95 84 152;
+  --f-purple-border: #d4cfe3;
+  --f-purple-bg: rgb(95 84 152 / 7%);
+  --f-gray-text: #5e5b56;
+  --f-gray-border: #d6d4cf;
+  --f-gray-bg: rgb(94 91 86 / 6%);
+
+  // Darkest first on paper, mirroring the dark ramp's brightest first.
+  --f-chart-1: #2a2925;
+  --f-chart-2: #5c5a55;
+  --f-chart-3: #8b8882;
+  --f-chart-4: #b4b1ab;
+  --f-chart-5: #d7d5d0;
+
+  --f-map-panel: rgb(255 255 255 / 95%);
+  --f-map-panel-border: #e0ded9;
+  --f-map-panel-text: #5e5b56;
+  --f-map-panel-strong: #191815;
+
+  --f-preview-dark-bg: #11110f;
+  --f-preview-dark-line: #363632;
+  --f-preview-light-bg: #f6f6f4;
+  --f-preview-light-line: #d7d5d0;
+}

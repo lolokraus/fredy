@@ -1,13 +1,109 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
 @import '../../../tokens.less';
+
+.userMutator__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: @space-2;
+  margin-bottom: @space-4;
+}
+
+/* Semi's Title brings a margin of its own, which sat under a heading that is already spaced by the
+   header row around it. */
+.userMutator__title {
+  margin: 0;
+}
+
+/* Leaves the page, so it is quieter than anything that changes it.
+   Qualified on Semi's own classes because `.semi-button-primary.semi-button-borderless` paints a
+   borderless button in the accent and carries two classes doing it - a bare `.userMutator__back`
+   loses to it, which is why this colour used to be an inline style. */
+.semi-button.semi-button-borderless.userMutator__back {
+  color: @color-muted;
+}
 
 .userMutator {
   display: flex;
   flex-direction: column;
+}
 
-  &__actions {
-    display: flex;
+/* The name above the control once the row is too narrow for both side by side. `AdminField` keeps
+   its control at `flex: none`, so on a phone the name gave way: "Benutzername" stood half under the
+   field as "Benutzernam". Scoped here rather than in `AdminField.less`, because there it would take
+   every admin page along - their fields are figures and switches and fit side by side, these are
+   four text fields. */
+@media (max-width: 560px) {
+  .userMutator .adminField {
+    flex-direction: column;
+    align-items: stretch;
     gap: @space-2;
-    margin-top: @space-2;
-    justify-content: flex-start;
+  }
+
+  .userMutator .adminField__control {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+/* At the field it belongs to. It used to be a toast in the corner of the screen, after a round
+   trip, saying "Passwords do not match" without marking either of the two. */
+.userMutator__error {
+  margin: @space-1 0 0;
+  font-size: @text-sm;
+  line-height: 1.55;
+  color: @color-error;
+}
+
+/* A sentence, set like one: the interface face in the warning colour, with the mark beside it. */
+.userMutator__capsHint {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  margin: @space-3 0 0;
+  font-size: @text-sm;
+  color: @color-warning;
+}
+
+/* No rule of its own for the footer: saving is the sticky `SettingsSaveBar` the settings and admin
+   pages use, which brings its own surface, border and spacing. What stood here was a row of two
+   buttons at the left edge, without a rule, both at `size="small"` - including the primary action
+   of the page - and always present whether or not there was anything to save. */
+
+/* Where the user's passkey works and when it was used, as on their own Sign-in page. */
+.userMutator__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: @space-3;
+  margin: 0 0 @space-4;
+
+  dt {
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  dd {
+    margin: @space-1 0 0;
+    font-size: @text-sm;
+    color: @color-text;
+  }
+}
+
+.userMutator__host {
+  font-family: @font-mono;
+}
+
+.userMutator__passkeyRemoval {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: @space-3;
+
+  .settingsShell__helpWarning {
+    margin-top: 0;
   }
 }

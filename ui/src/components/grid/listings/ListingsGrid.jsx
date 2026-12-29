@@ -3,170 +3,192 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { Button, Tooltip } from '@douyinfe/semi-ui-19';
-import {
-  IconBriefcase,
-  IconCart,
-  IconDelete,
-  IconLink,
-  IconMapPin,
-  IconStar,
-  IconStarStroked,
-  IconEyeOpened,
-} from '@douyinfe/semi-icons';
-import no_image from '../../../assets/no_image.png';
+import { Link } from 'react-router';
+import { IconPaperclip } from '@douyinfe/semi-icons';
+import { listingPictureSrc } from '../../../services/listings/listingPictures.js';
+import { formatListingPrice } from '../../../services/price/priceService.js';
+import { formatDecimal } from '../../../services/number/numberService.js';
 import * as timeService from '../../../services/time/timeService.js';
+import { relativeTime } from '../../../services/time/relativeTime.js';
+import { useSelector } from '../../../services/state/store.js';
+import ListingPhoto from '../../listings/ListingPhoto.jsx';
 import StatusControl from '../../listings/StatusControl.jsx';
+import AffordabilityChip from '../../listings/AffordabilityChip.jsx';
+import { rentIncludesCharges } from '../../../services/finance/rentBasis.js';
+import PriceChangeBadge from '../../listings/PriceChangeBadge.jsx';
+import PricePerSqmBadge from '../../listings/PricePerSqmBadge.jsx';
+import ScamBadge from '../../listings/ScamBadge.jsx';
+import WatchToggle from '../../listings/WatchToggle.jsx';
+import ListingActions from '../../listings/ListingActions.jsx';
+import CommuteBadge from '../../transit/CommuteBadge.jsx';
 
 import './ListingsGrid.less';
 import { useTranslation, useLocale } from '../../../services/i18n/i18n.jsx';
 
 /**
- * @param {{ listings: object[], onWatch: Function, onNavigate: Function, onDelete: Function, onRestore?: Function, isHiddenView?: boolean, onStatusChange: Function }} props
+ * Address and rooms of one listing, as one line. Whatever is missing is left out rather than filled
+ * with a dash.
+ *
+ * The living space is not part of it. It sat at the end of this line, which is the part an ellipsis
+ * cuts first, so the figure compared right after the price was the one a normal German address hid.
+ * It is a pill in the price row now (#538).
+ *
+ * @param {Object} item
+ * @param {string} locale
+ * @param {(key: string, params?: Object) => string} t
+ * @returns {string}
  */
-const ListingsGrid = ({ listings, onWatch, onNavigate, onDelete, onRestore, isHiddenView = false, onStatusChange }) => {
+function whereLine(item, locale, t) {
+  return [
+    item.address,
+    item.rooms == null ? null : t('listing.detail.fieldRoomsValue', { count: formatDecimal(item.rooms, locale) }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * The listings as photographs, three to a row on a desktop.
+ *
+ * A card is not a box: the photograph, the facts under it, and a footer of tools behind a hairline.
+ * Twenty boxed cards made the page a wall of frames; spaced photographs read as what they are.
+ *
+ * The age sits on the photo, the first thing someone deciding whether to call cares about; the
+ * exact date is one hover away. An inactive listing says so in the same place, dimmed.
+ *
+ * @param {{ listings: object[], onWatch: Function, onNavigate: Function, onDelete: Function, onRestore?: Function, onReactivate?: Function, isHiddenView?: boolean, onStatusChange: Function, onApplication?: Function }} props
+ */
+const ListingsGrid = ({
+  listings,
+  onWatch,
+  onNavigate,
+  onDelete,
+  onRestore,
+  onReactivate,
+  isHiddenView = false,
+  onStatusChange,
+  onApplication,
+}) => {
   const t = useTranslation();
   const locale = useLocale();
+  const providers = useSelector((state) => state.provider);
+  const providerName = (id) => (Array.isArray(providers) ? providers.find((p) => p.id === id)?.name : null) ?? id;
+
   return (
     <div className="listingsGrid__grid">
-      {listings.map((item) => (
-        <div
-          key={item.id}
-          className={`listingsGrid__card${item.viewed ? ' listingsGrid__card--viewed' : ''}`}
-          style={{ cursor: 'pointer' }}
-          role="button"
-          tabIndex={0}
-          onClick={() => onNavigate(item.id)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') onNavigate(item.id);
-          }}
-        >
-          <div className="listingsGrid__card__image-wrapper">
-            <img
-              src={item.image_url || no_image}
-              alt={item.title}
-              onError={(e) => {
-                e.target.src = no_image;
-              }}
-            />
-            {!item.is_active && (
-              <div className="listingsGrid__card__inactive-watermark">
-                <span>{t('listings.cardInactive')}</span>
-              </div>
-            )}
-            {item.viewed === 1 && (
-              <div className="listingsGrid__card__viewed-badge">
-                <IconEyeOpened size="small" />
-                <span>{t('listings.filterViewed')}</span>
-              </div>
-            )}
-            <Tooltip
-              content={
-                item.isWatched === 1 ? t('listings.tooltipRemoveFromWatchlist') : t('listings.tooltipAddToWatchlist')
-              }
-            >
-              <button
-                type="button"
-                className="listingsGrid__card__star"
-                onClick={(e) => onWatch(e, item)}
-                aria-label={
-                  item.isWatched === 1 ? t('listings.tooltipRemoveFromWatchlist') : t('listings.tooltipAddToWatchlist')
-                }
-              >
-                {item.isWatched === 1 ? <IconStar /> : <IconStarStroked />}
-              </button>
-            </Tooltip>
-          </div>
-
-          <div className="listingsGrid__card__body">
-            <div className="listingsGrid__card__title" title={item.title}>
-              {item.title}
+      {listings.map((item) => {
+        const listedAt = item.published_at ?? item.created_at;
+        const where = whereLine(item, locale, t);
+        return (
+          // No role and no tabIndex. The card carried role="button" while containing seven
+          // interactive children, which ARIA forbids and which a screen reader announces as a button
+          // full of buttons. The click stays as a convenience for the mouse; the keyboard and the
+          // accessibility tree use the title, which is a real link. A click on that link is the
+          // link's alone: letting it reach the card as well navigated twice.
+          <div
+            key={item.id}
+            className={`listingsGrid__card${item.is_active ? '' : ' listingsGrid__card--inactive'}${item.viewed_at ? ' listingsGrid__card--viewed' : ''}`}
+            onClick={(event) => {
+              if (event.target.closest('a') == null) onNavigate(item.id);
+            }}
+          >
+            <div className="listingsGrid__card__media">
+              <ListingPhoto src={listingPictureSrc(item)} className="listingsGrid__card__photo" />
+              {item.is_active ? (
+                <span className="listingsGrid__card__age" title={timeService.format(listedAt, true, locale)}>
+                  {relativeTime(listedAt, t)}
+                </span>
+              ) : (
+                <span className="listingsGrid__card__age">{t('listings.cardInactive')}</span>
+              )}
+              {item.viewed_at && (
+                <span className="listingsGrid__card__age listingsGrid__card__viewed">{t('listings.filterViewed')}</span>
+              )}
+              <ScamBadge listing={item} variant="onImage" />
+              <WatchToggle listing={item} onWatch={onWatch} variant="overlay" />
             </div>
-            {item.price && (
-              <div className="listingsGrid__card__price">
-                <IconCart size="small" />
-                {item.price}
-              </div>
-            )}
-            {item.address && (
-              <div className="listingsGrid__card__meta">
-                <IconMapPin />
-                {item.address}
-              </div>
-            )}
-            <div className="listingsGrid__card__meta">
-              <IconBriefcase />
-              {item.provider}
-            </div>
-            <div className="listingsGrid__card__provider">{timeService.format(item.created_at, false, locale)}</div>
-          </div>
 
-          <div className="listingsGrid__card__actions" onClick={(e) => e.stopPropagation()}>
-            <StatusControl
-              status={item.status?.status ?? null}
-              compact
-              onChange={(next) => onStatusChange?.(item, next)}
-              onTriggerClick={(e) => e.stopPropagation()}
-            />
-            <Tooltip content={t('listings.tooltipOriginalListing')}>
-              <Button
-                size="small"
-                icon={<IconLink />}
-                style={{ color: '#60a5fa' }}
-                theme="borderless"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  window.open(item.link, '_blank');
-                }}
-              />
-            </Tooltip>
-            <Tooltip content={t('listings.tooltipViewInFredy')}>
-              <Button
-                size="small"
-                icon={<IconEyeOpened />}
-                style={{ color: '#34d399' }}
-                theme="borderless"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onNavigate(item.id);
-                }}
-              />
-            </Tooltip>
-            {isHiddenView ? (
-              <Tooltip content={t('listings.tooltipUndelete')}>
-                <Button
-                  size="small"
-                  icon={
-                    <span className="listingsGrid__strike" aria-hidden="true">
-                      <IconDelete />
+            <div className="listingsGrid__card__body">
+              {(item.price || item.size != null) && (
+                <div className="listingsGrid__card__price">
+                  {item.price && (
+                    <span className="listingsGrid__card__amount">
+                      {formatListingPrice(item.price, locale, item.currency)}
                     </span>
-                  }
-                  style={{ color: '#34d399' }}
-                  theme="borderless"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRestore?.(item.id);
-                  }}
-                  aria-label={t('listings.tooltipUndelete')}
-                />
-              </Tooltip>
-            ) : (
-              <Tooltip content={t('listings.tooltipRemove')}>
-                <Button
-                  size="small"
-                  icon={<IconDelete />}
-                  style={{ color: '#fb7185' }}
-                  theme="borderless"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(item.id);
-                  }}
-                />
-              </Tooltip>
-            )}
+                  )}
+                  {/* Next to the price rather than on a line of its own: it is the same figure said
+                      a second way, and reading the two together is the whole point. */}
+                  <PricePerSqmBadge listing={item} />
+                  <AffordabilityChip
+                    verdict={item.affordabilityVerdict}
+                    dealType={item.dealType}
+                    chargesIncluded={rentIncludesCharges(item)}
+                    chargesStated={item.chargesStated === true}
+                    financeCountry={item.financeCountry}
+                  />
+                  <PriceChangeBadge
+                    currency={item.currency}
+                    price={item.price}
+                    previousPrice={item.previous_price}
+                    changedAt={item.price_changed_at}
+                  />
+                  {item.size != null && (
+                    <span className="listingsGrid__card__size">{formatDecimal(item.size, locale)} m²</span>
+                  )}
+                </div>
+              )}
+
+              {/* In the hidden view onNavigate refuses to go anywhere, so the title is not a link
+                  there either - a link that leads nowhere is worse than plain text. */}
+              {isHiddenView ? (
+                <span className="listingsGrid__card__title" title={item.title}>
+                  {item.title}
+                </span>
+              ) : (
+                <Link className="listingsGrid__card__title" to={`/listings/listing/${item.id}`} title={item.title}>
+                  {item.title}
+                </Link>
+              )}
+
+              {where && <span className="listingsGrid__card__meta">{where}</span>}
+              {/* Compact on purpose: on a card the commute is a number you scan past twenty others,
+                  not something you read. The detail page shows the full picture. */}
+              <CommuteBadge travelTimes={item.travelTimes} jobId={item.job_id} />
+              {/* Only when there is something to say. Listings that carry documents also survive the
+                  retention purge, which is worth spotting. */}
+              {item.attachmentCount > 0 && (
+                <span className="listingsGrid__card__meta">
+                  <IconPaperclip />
+                  {item.attachmentCount === 1
+                    ? t('listings.cardDocumentsOne')
+                    : t('listings.cardDocuments', { count: item.attachmentCount })}
+                </span>
+              )}
+            </div>
+
+            {/* One place that stops the click, instead of one call per control inside. */}
+            <div className="listingsGrid__card__foot" onClick={(e) => e.stopPropagation()}>
+              <span className="listingsGrid__card__provider">{providerName(item.provider)}</span>
+              {/* A state, not a command, so it stands apart from the three tools after it. */}
+              <StatusControl
+                status={item.status?.status ?? null}
+                compact
+                onChange={(next) => onStatusChange?.(item, next)}
+                onTriggerClick={(e) => e.stopPropagation()}
+              />
+              <ListingActions
+                listing={item}
+                density="card"
+                isHiddenView={isHiddenView}
+                onApplication={onApplication}
+                onReactivate={onReactivate}
+                onRestore={onRestore}
+                onDelete={onDelete}
+              />
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

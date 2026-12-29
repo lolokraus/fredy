@@ -1,0 +1,26 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/* A price move, as coloured words beside the price rather than a filled chip: green when it fell,
+   red when it rose. The arrow in the label carries the direction for anyone who cannot tell the
+   two colours apart. */
+.priceChangeBadge {
+  display: inline-block;
+  font-size: @text-sm;
+  font-weight: @weight-medium;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+
+  &--down {
+    color: @color-success;
+  }
+
+  &--up {
+    color: @color-error;
+  }
+}

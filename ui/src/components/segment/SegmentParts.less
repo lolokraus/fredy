@@ -1,89 +1,204 @@
 @import '../../tokens.less';
 
-.segmentParts {
-  background: rgba(255,255,255,0.03) !important;
-  border: 1px solid @color-border !important;
-  border-radius: @radius-card !important;
-  margin-bottom: @space-4;
+/* One section of a form or a settings page: a panel one step above the page, its title on a bar
+   of its own, then the controls. It used to be a hairline above an unboxed chapter, which read well
+   in the light theme and not at all in the dark one, where the page, the sections, the fields and
+   the tables were the same near-black and nothing said where one ended. The icon a caller hands in
+   is not drawn; a section is named by its title. */
+.segmentParts.semi-card {
+  background: @color-surface;
+  border: 1px solid @color-border-bright;
+  border-radius: @radius-card;
+  margin: 0 0 @space-4;
+  overflow: visible;
 
-  // Semi Card header
   .semi-card-header {
-    border-bottom: 1px solid @color-border !important;
-    padding: 16px 20px !important;
+    border-bottom: 1px solid @color-border;
+    padding: @space-4 @space-6;
   }
 
   .semi-card-header-wrapper {
-    padding: 0 !important;
+    padding: 0;
+
+    // Semi sets the action beside the title and lets the title shrink, so on a phone a button with
+    // a long label left the title and its help a column a word wide. Below the title there instead.
+    @media (max-width: 560px) {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: @space-3;
+    }
+  }
+
+  .semi-card-meta-avatar {
+    display: none;
   }
 
   .semi-card-meta-title {
-    font-weight: 700 !important;
-    color: @color-text !important;
-    font-size: @text-base !important;
+    font-weight: @weight-strong;
+    color: @color-text;
+    font-size: @text-md;
+    letter-spacing: -0.005em;
   }
 
   .semi-card-meta-description {
-    color: #b8b8b8 !important;
-    font-size: @text-sm !important;
-    margin-top: 2px;
+    color: @color-muted;
+    font-size: @text-sm;
+    line-height: 1.5;
+    margin-top: @space-1;
+    max-width: 68ch;
+  }
+
+  // helpMode="popover": the explanation sits behind a mark beside the title instead of under it.
+  .segmentParts__title {
+    display: inline-flex;
+    align-items: center;
+    gap: @space-2;
+  }
+
+  .segmentParts__helpMark {
+    display: inline-flex;
+    color: @color-faint;
+    cursor: help;
+    transition: color @transition-fast;
+
+    &:hover,
+    &:focus-visible {
+      color: @color-text;
+    }
   }
 
   .semi-card-body {
-    padding: 16px 20px !important;
+    padding: @space-5 @space-6 @space-6;
   }
 
-  // Semi input focus - subtle, not accent
-  .semi-input-wrapper:focus-within,
-  .semi-select:focus-within {
-    border-color: @color-border-bright !important;
-    box-shadow: none !important;
+  /* Sunk back to the page's tone: the panel is the step above the page, and a field in the input
+     colour was the panel's own colour in the dark theme. Index.less draws every field with
+     !important, so this has to as well. */
+  .semi-input-wrapper,
+  .semi-input-textarea-wrapper,
+  .semi-select,
+  .semi-tagInput,
+  .semi-cascader,
+  .semi-datepicker .semi-input-wrapper,
+  .semi-autocomplete .semi-input-wrapper {
+    background-color: @color-inset !important;
   }
 
-  // Icon in card header
-  .semi-card-meta-avatar {
-    color: @color-accent !important;
-    display: flex;
-    align-items: center;
-  }
+  /* A table that is the section's content runs to the panel's edges, under a header band, so its
+     rows read as the panel's rows rather than as a second box floating inside it. Only a table
+     straight in the body: one placed inside other markup keeps its own layout. */
+  .semi-card-body > .semi-table-wrapper {
+    // Semi gives the wrapper `width: 100%`, which held it at the body's width and left the negative
+    // margin on the right with nothing to do.
+    width: auto;
+    margin: 0 -@space-6;
 
-  // Inputs inside segment cards
-  .semi-input,
-  .semi-input-number-wrapper {
-    background: rgba(255,255,255,0.06) !important;
-    border: 1px solid rgba(255,255,255,0.10) !important;
-    border-radius: @radius-input !important;
-  }
+    & + * {
+      margin-top: @space-4;
+    }
 
-  // TagInput
-  .semi-tagInput-wrapper {
-    background: transparent !important;
-    border: 1px solid rgba(255,255,255,0.12) !important;
-    border-radius: @radius-input !important;
-    min-height: 38px;
-    outline: none !important;
-    &:focus-within {
-      border-color: @color-border-bright !important;
-      box-shadow: none !important;
+    &:first-child {
+      margin-top: -@space-5;
+    }
+
+    &:last-child {
+      margin-bottom: -@space-6;
+    }
+
+    .semi-table-thead > .semi-table-row > .semi-table-row-head {
+      background-color: @color-fill-1 !important;
+    }
+
+    .semi-table-thead > .semi-table-row > .semi-table-row-head:first-child,
+    .semi-table-tbody > .semi-table-row > .semi-table-row-cell:first-child {
+      padding-left: @space-6;
+    }
+
+    .semi-table-thead > .semi-table-row > .semi-table-row-head:last-child,
+    .semi-table-tbody > .semi-table-row > .semi-table-row-cell:last-child {
+      padding-right: @space-6;
     }
   }
-  .semi-tagInput {
-    background: transparent !important;
+
+  /* On a phone the desktop inset took 48px of a 358px column, which left a port or a database path
+     very little width. The table that runs to the panel's edges follows the smaller inset. */
+  @media (max-width: 768px) {
+    .semi-card-header {
+      padding: @space-3 @space-4;
+    }
+
+    .semi-card-body {
+      padding: @space-4;
+    }
+
+    .semi-card-body > .semi-table-wrapper {
+      margin: 0 -@space-4;
+
+      &:first-child {
+        margin-top: -@space-4;
+      }
+
+      &:last-child {
+        margin-bottom: -@space-4;
+      }
+
+      .semi-table-thead > .semi-table-row > .semi-table-row-head:first-child,
+      .semi-table-tbody > .semi-table-row > .semi-table-row-cell:first-child {
+        padding-left: @space-4;
+      }
+
+      .semi-table-thead > .semi-table-row > .semi-table-row-head:last-child,
+      .semi-table-tbody > .semi-table-row > .semi-table-row-cell:last-child {
+        padding-right: @space-4;
+      }
+    }
   }
-  // Tag chips inside TagInput
+
+  /* A section inside a section stays a chapter of it: a hairline above, no box of its own. A panel
+     in a panel is a frame around a frame. */
+  .segmentParts.semi-card {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid @color-border;
+    border-radius: 0;
+    margin: 0;
+
+    .semi-card-header {
+      border-bottom: 0;
+      padding: @space-5 0 @space-3;
+    }
+
+    .semi-card-body {
+      padding: 0 0 @space-5;
+    }
+  }
+
+  // TagInput chips
   .semi-tag {
-    background: @color-elevated !important;
-    border: 1px solid @color-border-bright !important;
-    color: @color-text !important;
-    border-radius: @radius-chip !important;
-    font-size: @text-sm !important;
-    height: 24px !important;
-    line-height: 22px !important;
+    background: @color-solid;
+    border: 0;
+    color: @color-text;
+    border-radius: @radius-chip;
+    font-size: @text-sm;
+    height: 24px;
+    line-height: 24px;
   }
+
   .semi-tag-close {
-    color: @color-muted !important;
+    color: @color-muted;
+
     &:hover {
-      color: @color-text !important;
-      background: transparent !important;
+      color: @color-text;
+      background: transparent;
     }
   }
+}
+
+.segmentParts__help {
+  max-width: 22rem;
+  padding: @space-2 @space-3;
+  color: @color-text;
+  font-size: @text-sm;
+  font-weight: 400;
+  line-height: 1.6;
 }

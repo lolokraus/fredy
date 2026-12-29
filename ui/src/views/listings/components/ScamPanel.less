@@ -1,0 +1,87 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+/* A warning is one of the few things on the page that is genuinely a box of its own: a faint tint
+   of the error colour with an edge of it, the heading in the colour, everything else in the text
+   tones. No glow, no fill strong enough to read as a button. */
+.scamPanel {
+  padding: @space-4 @space-5;
+  border-radius: @radius-card;
+  border: 1px solid rgb(@color-error-rgb / 40%);
+  background: rgb(@color-error-rgb / 8%);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    margin-bottom: @space-2;
+  }
+
+  &__icon {
+    flex: none;
+    color: @color-error;
+    font-size: @text-md;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: @text-md;
+    font-weight: @weight-strong;
+    line-height: 1.3;
+    color: @color-error;
+  }
+
+  &__lead {
+    display: block;
+  }
+
+  &__reasons {
+    margin: @space-2 0;
+    padding-left: @space-5;
+  }
+
+  &__reason {
+    font-size: @text-sm;
+    color: @color-text;
+    margin-bottom: 2px;
+  }
+
+  &__disclaimer {
+    display: block;
+    margin-top: @space-2;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-2;
+    margin-top: @space-4;
+  }
+
+  // The outlined secondaries come from the global button rules. The verdict that is on gets the
+  // text colour's edge on a raised step, which is how every picked state is drawn.
+  &__choice.semi-button {
+    border-radius: @radius-pill;
+  }
+
+  &__choice--on.semi-button:not(.semi-button-disabled) {
+    border-color: @color-text;
+    background-color: @color-fill-2;
+  }
+
+  // Once the user has said a listing is fine the panel stays as a record of what was found, but it
+  // stops shouting. Same content, no alarm colours: it is history at that point, not a warning.
+  &--dismissed {
+    border-color: @color-border;
+    background: @color-surface;
+
+    .scamPanel__icon,
+    .scamPanel__title {
+      color: @color-muted;
+    }
+  }
+}

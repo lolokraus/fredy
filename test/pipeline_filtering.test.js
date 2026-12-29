@@ -3,17 +3,17 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { afterEach, expect } from 'vitest';
-import { mockFredy } from './utils.js';
+import { afterEach, expect, vi } from 'vitest';
+import { mockFredy, sseEvents } from './utils.js';
 import * as mockStore from './mocks/mockStore.js';
 import { get as getLastNotification } from './mocks/mockNotification.js';
 
 describe('Issue reproduction: listings filtered by similarity or area should be marked as manually deleted', () => {
-  it('should call deleteListingsById when listings are filtered by similarity', async () => {
+  it('should hide listings filtered by similarity as duplicates', async () => {
     const Fredy = await mockFredy();
 
     const mockSimilarityCache = {
-      checkAndAddEntry: () => true, // always similar
+      checkAndAddEntry: vi.fn(() => true), // always similar
     };
 
     const providerConfig = {
@@ -35,8 +35,7 @@ describe('Issue reproduction: listings filtered by similarity or area should be 
 
     const fredy = new Fredy(providerConfig, mockedJob, 'test-provider', mockSimilarityCache, undefined);
 
-    // Clear deletedIds before test
-    mockStore.deletedIds.length = 0;
+    mockStore.duplicateIds.length = 0;
 
     try {
       await fredy.execute();
@@ -44,7 +43,83 @@ describe('Issue reproduction: listings filtered by similarity or area should be 
       // Might throw NoNewListingsWarning if all are filtered out
     }
 
-    expect(mockStore.deletedIds).toContain('1');
+    // Marked, not just soft-deleted: the mark is what brings the copy back once the listing it
+    // duplicates goes offline.
+    expect(mockStore.duplicateIds).toContain('1');
+    // The provider id travels with the listing: the cache only ever treats two listings as the
+    // same flat when they came from different providers.
+    expect(mockSimilarityCache.checkAndAddEntry).toHaveBeenCalledWith({
+      jobId: 'test-job',
+      provider: 'test-provider',
+      title: 'test',
+      address: 'addr',
+      price: '100',
+      size: undefined,
+      rooms: undefined,
+      description: undefined,
+    });
+  });
+
+  // Whether a rent has the charges in it, and what they come to, is what lets the cache recognise
+  // one flat quoted with them on one portal and without them on another.
+  it('hands the cache the basis of the rent along with the rent', async () => {
+    const Fredy = await mockFredy();
+    const checkAndAddEntry = vi.fn(() => false);
+    const providerConfig = {
+      url: 'http://example.com',
+      getListings: () =>
+        Promise.resolve([
+          {
+            id: 'rent-basis',
+            title: 'Appartement',
+            address: '75012 Paris',
+            price: 1140,
+            chargesIncluded: false,
+            charges: 50,
+            link: 'http://example.com/rent-basis',
+          },
+        ]),
+      normalize: (listing) => listing,
+      filter: () => true,
+      crawlFields: { id: 'id', title: 'title', address: 'address', price: 'price' },
+      requiredFieldNames: ['id', 'title', 'address', 'price'],
+    };
+    const mockedJob = { id: 'rent-basis-job', notificationAdapter: null, specFilter: null, spatialFilter: null };
+
+    const fredy = new Fredy(providerConfig, mockedJob, 'leboncoin', { checkAndAddEntry }, undefined);
+    try {
+      await fredy.execute();
+    } catch {
+      // the notification step is not what this is about
+    }
+
+    expect(checkAndAddEntry).toHaveBeenCalledWith(expect.objectContaining({ chargesIncluded: false, charges: 50 }));
+  });
+
+  it('should pass the shared browser to a custom getListings implementation', async () => {
+    const Fredy = await mockFredy();
+    const browser = { connected: true };
+    const getListings = vi.fn().mockResolvedValue([]);
+    const providerConfig = {
+      url: 'http://example.com',
+      getListings,
+      normalize: (listing) => listing,
+      filter: () => true,
+      crawlFields: {},
+      requiredFieldNames: [],
+    };
+    const mockedJob = {
+      id: 'custom-get-listings-browser',
+      notificationAdapter: null,
+      specFilter: null,
+      spatialFilter: null,
+    };
+
+    const fredy = new Fredy(providerConfig, mockedJob, 'custom-provider', {}, browser);
+    await fredy.execute();
+
+    expect(getListings).toHaveBeenCalledWith('http://example.com', browser);
+    expect(getListings.mock.contexts[0]).toBe(fredy);
   });
 
   it('should call deleteListingsById when listings are filtered by area', async () => {
@@ -332,5 +407,59 @@ describe('Blacklist is re-applied after detail enrichment', () => {
     // Listing leaks through because user has not opted in to the stricter check.
     expect(result).toBeInstanceOf(Array);
     expect(result.map((l) => l.id)).toContain('leaks-through');
+  });
+});
+
+describe('Live reload triggers via SSE', () => {
+  afterEach(() => {
+    sseEvents.length = 0;
+  });
+
+  it('emits a listings:new event via SSE when a new listing is saved', async () => {
+    sseEvents.length = 0;
+    const Fredy = await mockFredy();
+
+    const mockSimilarityCache = {
+      checkAndAddEntry: () => false, // unique listing
+    };
+
+    const providerConfig = {
+      url: 'http://example.com',
+      getListings: () =>
+        Promise.resolve([
+          {
+            id: 'brand-new-listing',
+            title: 'Cool Apartment',
+            address: 'Awesome Ave',
+            price: '500',
+            link: 'http://example.com/new',
+          },
+        ]),
+      normalize: (l) => l,
+      filter: () => true,
+      crawlFields: { id: 'id', title: 'title', address: 'address', price: 'price', link: 'link' },
+      requiredFieldNames: ['id', 'title', 'address', 'price', 'link'],
+    };
+
+    const mockedJob = {
+      id: 'live-reload-job',
+      notificationAdapter: null,
+      specFilter: null,
+      spatialFilter: null,
+    };
+
+    const fredy = new Fredy(providerConfig, mockedJob, 'live-reload-provider', mockSimilarityCache, undefined);
+
+    await fredy.execute();
+
+    expect(sseEvents).toHaveLength(1);
+    expect(sseEvents[0]).toEqual({
+      userId: 'user1',
+      event: 'listings:new',
+      data: {
+        jobId: 'live-reload-job',
+        count: 1,
+      },
+    });
   });
 });

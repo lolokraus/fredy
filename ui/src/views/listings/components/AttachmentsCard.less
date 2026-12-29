@@ -1,0 +1,142 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+.attachmentsCard {
+  // No gutter of its own: it sits in a column of the workspace chapter, beside the notes, and its
+  // left edge has to be theirs.
+  padding: 0;
+
+  &__title {
+    margin: 0 0 @space-1 0;
+  }
+
+  &__hint {
+    display: block;
+    margin-bottom: @space-4;
+  }
+
+  // Wraps the list, because that is what a file is dropped onto - the box showing what is already
+  // attached, not the button under it. Positioned, so the "release to upload" panel can cover it.
+  &__dropzone {
+    position: relative;
+    border-radius: @radius-card;
+  }
+
+  // While a file is held over it: the edge in the text colour, the way everything picked is marked.
+  &__dropzone--active {
+    outline: 2px dashed @color-text;
+    outline-offset: 2px;
+  }
+
+  &__dropOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: @space-1;
+    border-radius: @radius-card;
+    // Opaque: the rows underneath would otherwise read through the message that is telling the
+    // user this whole area is one target.
+    background: @color-elevated;
+    color: @color-text;
+    font-size: @text-base;
+    /*
+     * Never takes the pointer. A drag entering the overlay would leave the zone underneath, which
+     * fires dragleave, which hides the overlay, which puts the pointer back over the zone - the
+     * highlight would strobe under the cursor for as long as the file is held there.
+     */
+    pointer-events: none;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0 0 @space-3 0;
+    padding: 0;
+  }
+
+  &__empty {
+    padding: @space-3 0;
+  }
+
+  &__emptyHint {
+    display: block;
+  }
+
+  // One row per document, divided by hairlines like every list in the chapter.
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    padding: @space-2 0;
+    border-bottom: 1px solid @color-border;
+
+    &:first-child {
+      border-top: 1px solid @color-border;
+    }
+  }
+
+  // The whole row is the target, so a long filename does not turn into a narrow click area.
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .attachmentsCard__name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__thumb {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: @radius-chip;
+    object-fit: cover;
+    background: @color-fill-subtle;
+    // A file the browser cannot decode falls back to its alt text, which is the filename and is
+    // routinely longer than the box. Without this it spills across the row.
+    overflow: hidden;
+  }
+
+  &__thumb--icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: @color-muted;
+    font-size: 20px;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  // A scanned exposé is routinely called something nobody wants wrapped over three lines.
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__delete.semi-button {
+    flex: none;
+    border-radius: @radius-pill;
+  }
+
+  &__capacity {
+    display: block;
+    margin-top: @space-2;
+  }
+}

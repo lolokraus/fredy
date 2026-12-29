@@ -1,12 +1,37 @@
 {
+  "gratka": {
+    "url": "https://gratka.pl/nieruchomosci/domy/krakow",
+    "enabled": true
+  },
+  "domiporta": {
+    "url": "https://www.domiporta.pl/dom/sprzedam/malopolskie/krakow",
+    "enabled": true
+  },
+  "otodom": {
+    "url": "https://www.otodom.pl/pl/wyniki/sprzedaz/dom/malopolskie/krakow/krakow/krakow?ownerTypeSingleSelect=ALL",
+    "enabled": true
+  },
   "einsAImmobilien": {
     "url": "https://www.1a-immobilienmarkt.de/suchen/duesseldorf/wohnung-kaufen.html?search=yes&cfid=98b39c7e-b403-4764-8f3c-57bf590923d0&data_hash=f46f89548257740094dd708996adcd68&sort_type=newest",
     "enabled": true,
     "id": "einsAImmobilien"
   },
-  "immobilienDe": {
-    "url": "https://www.immobilien.de/Wohnen/Suchergebnisse-51797.html?search._digest=true&search._filter=wohnen&search.flaeche_von=50&search.objektart=wohnung&search.preis_bis=1200&search.typ=mieten&search.umkreis=15&search.wo=district%3A2434%2C2695%2C2621%2C2700%2C2967%2C2734%2C2909%2C2955%2C2392%2C2746%2C2767%2C2982%2C2904%2C2612%2C2892%2C2587%2C2871%2C2975%2C2591%2C2887%2C2569%2C2640%2C2735&sort_col=*created_ts&sort_dir=desc",
+  "engelVoelkers": {
+    "url": "https://www.engelvoelkers.com/de/de/propertysearch?businessArea%5B%5D=residential&currency=EUR&hasSessionBounds=true&mapMode=place_mode&measurementSystem=metric&page=1&placeIds%5B%5D=ChIJ8_KccStOqEcRhtFXjKWPuo0&placeName=Berlin%2C%20Deutschland&propertyMarketingType%5B%5D=sale&searchMode=classic&searchRadius=0&sortingOptions%5B%5D=SALES_PRICE_DESC",
     "enabled": true
+  },
+  "kensington": {
+    "url": "https://kensington-international.com/de/en/property-search?lat=52.5173885&lng=13.3951309&placeId=513147ea984eca2a4059cb694fc939424a40f00101f901d6f3000000000000c002089203064265726c696e&loc=Berlin%2C+Germany&searchText=Berlin&marketingType=buy&roomType=zimmer&minArea=130&maxPrice=850000&objectType=haus&page=1",
+    "enabled": true
+  },
+  "imaxx": {
+    "url": "https://www.imaxx.de/immobilien/?post_type=immomakler_object&radius=1&center&vermarktungsart%5B0%5D=kauf&typ%5B0%5D=wohnung",
+    "enabled": true
+  },
+  "immobilienDe": {
+    "url": "https://www.immobilien.de/suche?kategorie=wohnen&typ=mieten&objektart=wohnung&ort=D%C3%BCsseldorf&umkreis=15&flaeche_von=50&preis_bis=1200",
+    "enabled": true,
+    "emptySearchUrl": "https://www.immobilien.de/suche?kategorie=wohnen&typ=mieten&objektart=wohnung&ort=D%C3%BCsseldorf&umkreis=0&flaeche_von=400&preis_bis=50"
   },
   "immowelt": {
     "url": "https://www.immowelt.de/classified-search?distributionTypes=Buy,Buy_Auction,Compulsory_Auction&estateTypes=House,Apartment&locations=AD08DE2350",
@@ -16,8 +41,16 @@
     "url": "https://www.immobilienscout24.de/Suche/de/nordrhein-westfalen/duesseldorf/wohnung-mieten?enteredFrom=one_step_search",
     "enabled": true
   },
+  "immoscoutAt": {
+    "url": "https://www.immobilienscout24.at/regional/wien/wien/wohnung-mieten",
+    "enabled": true
+  },
   "immoswp": {
     "url": "https://immo.swp.de/suchergebnisse?l=M%C3%BCnchen&r=0km&_multiselect_r=0km&ut=private&t=apartment%3Arental&a=de.muenchen&pf=&pt=&rf=0&rt=0&sf=50&st=&yf=&yt=&ff=&ft=&s=most_recently_updated_first&pa=&o=&ad=&u=",
+    "enabled": true
+  },
+  "inberlinwohnen": {
+    "url": "https://inberlinwohnen.de/wohnungsfinder/",
     "enabled": true
   },
   "kleinanzeigen": {
@@ -25,7 +58,7 @@
     "enabled": true
   },
   "mcMakler": {
-    "url": "https://www.mcmakler.de/immobilien/results?placeId=62649&search=Leipzig%252C+Sachsen&propertyTypes=APARTMENT&page=0",
+    "url": "https://www.mcmakler.de/immobilien?city=D%C3%BCsseldorf&placeId=62539",
     "enabled": true
   },
   "ohneMakler": {
@@ -44,17 +77,83 @@
     "url": "https://immobilien.sparkasse.de/immobilien/treffer?estateTypeGroupingId=403&marketingType=buy&perimeter=10&usageType=residential&zipCityEstateId=51.22422%2F6.78006%2F0__D%C3%BCsseldorf",
     "enabled": true
   },
+  "schwarzesbrett": {
+    "url": "https://schwarzesbrett.bremen.de/verkauf-und-angebote/mietobjekte",
+    "enabled": true,
+    "id": "schwarzesbrett"
+  },
   "wgGesucht": {
     "url": "https://www.wg-gesucht.de/wg-zimmer-in-Duesseldorf.30.0.1.0.html",
     "enabled": true
   },
-  "willhaben": {
-    "url": "https://www.willhaben.at/iad/immobilien/immobilien/wien",
-    "enabled": true,
-    "id": "willhaben"
+  "deutscheWohnen": {
+    "url": "https://www.deutsche-wohnen.com/mieten/mietangebote?rentType=miete&city=Berlin&immoType=wohnung",
+    "enabled": true
   },
-  "wohnungsboerse": {
-    "url": "https://www.wohnungsboerse.net/searches/index?estate_marketing_types=kauf%2C1&marketing_type=kauf&estate_types%5B0%5D=1&is_rendite=0&estate_id=&zipcodes%5B%5D=&cities%5B%5D=Duesseldorf&districts%5B%5D=&term=D%C3%BCsseldorf&umkreiskm=&pricetext=&minprice=&maxprice=&sizetext=&minsize=&maxsize=&roomstext=&minrooms=&maxrooms=",
-    "IsActive": true
+  "willhaben": {
+    "url": "https://www.willhaben.at/iad/immobilien/mietwohnungen/wien",
+    "enabled": true
+  },
+  "zvgPortal": {
+    "url": "https://www.zvg-portal.de/index.php?button=Suchen&land_abk=sh&obj_arr=3,15,16",
+    "enabled": true
+  },
+  "versteigerungspool": {
+    "url": "https://versteigerungspool.de/amtsgerichte/freiburg.4387/zwangsversteigerungen",
+    "enabled": true
+  },
+  "flatfox": {
+    "url": "https://flatfox.ch/de/search/?east=8.62&north=47.43&south=47.32&west=8.44&object_category=APARTMENT&offer_type=RENT",
+    "enabled": true
+  },
+  "tecnocasa": {
+    "url": "https://www.tecnocasa.it/annunci/immobili/lazio/roma/roma.html",
+    "enabled": true
+  },
+  "tecnorete": {
+    "url": "https://www.tecnorete.it/annunci/immobili/lombardia/brescia/erbusco.html",
+    "enabled": true
+  },
+  "idealista": {
+    "url": "https://www.idealista.it/affitto-case/roma-roma/",
+    "otherSiteUrls": ["https://www.idealista.com/alquiler-viviendas/madrid-madrid/"],
+    "enabled": true
+  },
+  "casa": {
+    "url": "https://www.casa.it/affitto/residenziale/roma/",
+    "enabled": true,
+    "mapSearchUrl": "https://www.casa.it/srp/map/?tr=affitto&propertyTypeGroup=case&geopolygon={%22polygon%22:[[41.93%2C12.44]%2C[41.93%2C12.55]%2C[41.87%2C12.55]%2C[41.87%2C12.44]%2C[41.93%2C12.44]]}"
+  },
+  "subito": {
+    "url": "https://www.subito.it/annunci-lazio/affitto/appartamenti/roma/",
+    "enabled": true
+  },
+  "betterhomes": {
+    "url": "https://www.betterhomes.de/de/immobilie-suchen/kaufen?searchType=buy&objectType=all&zipCity=Bundesland+Berlin&territoryId=3&cityType=3&radius=0&sortOrder=newestDesc",
+    "enabled": true
+  },
+  "leboncoin": {
+    "url": "https://www.leboncoin.fr/recherche?category=10&locations=Paris__48.85717_2.3414_9256&real_estate_type=2",
+    "enabled": true
+  },
+  "seloger": {
+    "url": "https://www.seloger.com/classified-search?distributionTypes=Rent&estateTypes=Apartment&locations=AD08FR31096",
+    "enabled": true
+  },
+  "bienici": {
+    "url": "https://www.bienici.com/recherche/location/paris-75000/appartement",
+    "enabled": true
+  },
+  "funda": {
+    "url": "https://www.funda.nl/zoeken/huur?selected_area=%5B%22amsterdam%22%5D",
+    "enabled": true
+  },
+  "pararius": {
+    "url": "https://www.pararius.nl/huurwoningen/amsterdam",
+    "enabled": true
+  },
+  "kamernet": {
+    "url": "https://kamernet.nl/huren/huurwoningen-amsterdam",
+    "enabled": true
   }
 }

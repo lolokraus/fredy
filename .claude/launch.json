@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fredy-backend",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "start:backend:dev"],
+      "port": 9998
+    },
+    {
+      "name": "fredy-frontend",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "start:frontend:dev"],
+      "port": 5173
+    }
+  ]
+}

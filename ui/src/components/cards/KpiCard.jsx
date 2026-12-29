@@ -3,32 +3,32 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { Card, Typography, Space } from '@douyinfe/semi-ui-19';
 import './DashboardCard.less';
 
-export default function KpiCard({ title, icon, value, description, color = 'gray', children }) {
-  const { Text } = Typography;
+/**
+ * One figure with its label and a line of context, on a surface with a hairline.
+ *
+ * Plain on purpose: no icon, no tint, no colour per card. A row of tiles in four colours suggests
+ * four categories, and the figure is what the reader came for.
+ *
+ * @param {Object} props
+ * @param {string} props.title
+ * @param {React.ReactNode} props.value
+ * @param {React.ReactNode} [props.description]
+ * @param {React.ReactNode} [props.children] Rendered after the value, on the same line.
+ * @returns {React.ReactElement}
+ */
+export default function KpiCard({ title, value, description, children }) {
   return (
-    <Card className={`dashboard-card ${color}`} bodyStyle={{ padding: '16px' }}>
-      <Space vertical align="start" spacing="tight" style={{ width: '100%' }}>
-        <Space>
-          <div className="dashboard-card__icon">{icon}</div>
-          <Text strong className="dashboard-card__title">
-            {title}
-          </Text>
-        </Space>
-        <div className="dashboard-card__content">
-          <div className="dashboard-card__value">
-            {value}
-            {children}
-          </div>
-          {description && (
-            <Text size="small" className="dashboard-card__desc">
-              {description}
-            </Text>
-          )}
-        </div>
-      </Space>
-    </Card>
+    <div className="dashboard-card">
+      <span className="dashboard-card__title">{title}</span>
+      <span className="dashboard-card__value">
+        {value}
+        {children}
+      </span>
+      {description && <span className="dashboard-card__desc">{description}</span>}
+    </div>
   );
 }
+
+KpiCard.displayName = 'KpiCard';

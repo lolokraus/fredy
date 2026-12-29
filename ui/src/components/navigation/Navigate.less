@@ -1,218 +1,373 @@
 @import '../../tokens.less';
 
+/* Constants that are only true for the sidebar. tokens.less carries the app-wide names and has to
+   stay free of rules, so a width that means something here and nowhere else lives here. */
+@nav-wide: 224px;
+@nav-narrow: 64px;
+@nav-item: 38px;
+@nav-utility: 34px;
+@nav-icon: 17px;
+@nav-icon-cell: 40px;
+@nav-logo: 34px;
+
+/* The sidebar sits on the page colour with one hairline at its edge. It used to be a surface of its
+   own, which made it a second panel competing with the content instead of the frame around it. */
 .navigate {
   display: flex;
   flex-direction: column;
   height: 100%;
-  width: 100%;
-  background: @color-surface;
+  width: @nav-wide;
+  flex: none;
+  box-sizing: border-box;
+  padding: @space-5 @space-3 @space-3;
+  background: @color-base;
   border-right: 1px solid @color-border;
   transition: @transition-sidebar;
-  overflow: hidden;
+  /* Scrolls rather than clips when the window is shorter than the sidebar - a phone held sideways
+     is about 390px tall - so the account menu and the toggle at the foot stay reachable. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   &__header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 20px 16px 16px;
-    min-height: 64px;
-    flex-shrink: 0;
+    justify-content: space-between;
+    flex: none;
+    padding: 0 0 @space-5 @space-2;
+  }
 
-    img {
-      transition: width @transition-fast, opacity @transition-fast;
+  /* The logo the project is known by: a bitmap with a cut per theme, bound by height. */
+  &__logo {
+    flex: none;
+    width: auto;
+    height: @nav-logo;
+  }
+
+  /* In the rail there is no room for the word, so the heart carries the brand on its own. */
+  &__logoMark {
+    flex: none;
+    width: 30px;
+    height: 30px;
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: @control-md;
+    height: @control-md;
+    border: none;
+    border-radius: @radius-chip;
+    background: transparent;
+    color: @color-faint;
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      background @transition-fast,
+      color @transition-fast;
+
+    &:hover {
+      background: @color-fill-1;
+      color: @color-text;
     }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__separator {
+    height: 1px;
+    margin: @space-4 10px;
+    background: @color-border;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  /* A real button, so it is reachable by keyboard and announced as something that does anything.
+     Quiet by default: the loudest thing in a sidebar should not be the page you are already on. */
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    width: 100%;
+    height: @nav-item;
+    padding: 0 10px;
+    border: none;
+    border-radius: @radius-chip;
+    background: transparent;
+    color: @color-muted;
+    font-family: @font-ui;
+    font-size: @text-base;
+    font-weight: @weight-medium;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background @transition-fast,
+      color @transition-fast;
+
+    &:hover {
+      background: @color-fill-1;
+      color: @color-text;
+    }
+
+    /* One signal: a filled row in the text colour. No marker, no accent. */
+    &--active,
+    &--active:hover {
+      background: @color-selected;
+      color: @color-text;
+    }
+  }
+
+  &__itemIcon {
+    display: flex;
+    flex: none;
+    font-size: @nav-icon;
+  }
+
+  &__itemLabel {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Never allowed to shorten the label: it is the side note, the name is the entry. */
+  &__itemCount {
+    flex: none;
+    font-size: @text-xs;
+    font-weight: 400;
+    color: @color-muted;
   }
 
   &__footer {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 1rem 8px 10px !important;
-    margin-top: auto;
-    flex-shrink: 0;
-    border-top: 1px solid @color-border;
+    flex-direction: column;
+    gap: 2px;
+  }
 
-    &--collapsed {
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem 8px 10px !important;
-      gap: 6px;
+  /* Whether Fredy is still running, readable from any page. Only rendered when the dashboard has
+     already been loaded: the sidebar makes no request of its own. */
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    height: @nav-utility;
+    padding: 0 10px;
+    font-size: @text-sm;
+    color: @color-muted;
+
+    /* One line at the sidebar's width: the row has the height of the rows under it. */
+    > span:last-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
-  &__logout-btn {
+  /* Centred in the 17px column the icons above it use, so the dot lines up with them. */
+  &__statusDot {
     flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+    border-radius: @radius-pill;
+    background: @color-success;
+
+    &--stale {
+      background: @color-warning;
+    }
+  }
+
+  /* The quiet rows under the status: news and support. Same shape as an entry, one step smaller,
+     because they are things the sidebar offers rather than places in the application. */
+  &__utility {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 32px;
+    gap: @space-3;
+    width: 100%;
+    height: @nav-utility;
     padding: 0 10px;
-    border: 1px solid rgba(251,113,133,0.25);
-    background: rgba(251,113,133,0.06);
-    color: #fb7185;
-    border-radius: @radius-btn;
-    cursor: pointer;
-    font-size: @text-sm;
-    font-weight: 500;
+    border: none;
+    border-radius: @radius-chip;
+    background: transparent;
+    color: @color-muted;
     font-family: @font-ui;
-    transition: background @transition-fast, border-color @transition-fast;
-    white-space: nowrap;
-    overflow: hidden;
+    font-size: @text-sm;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background @transition-fast,
+      color @transition-fast;
 
     &:hover {
-      background: rgba(251,113,133,0.12);
-      border-color: rgba(251,113,133,0.4);
+      background: @color-fill-1;
+      color: @color-text;
+    }
+  }
+
+  &__utilityIcon {
+    display: flex;
+    flex: none;
+    width: @nav-icon;
+    height: @nav-icon;
+    font-size: @nav-icon;
+  }
+
+  /* An unread release. Next to the bell rather than on it, so it reads at the size of a dot. */
+  &__badge {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-left: auto;
+    border-radius: @radius-pill;
+    background: @color-accent;
+  }
+
+  /* Who is signed in, and the way out. A card of its own, because it is the one thing in the
+     sidebar that is about the person rather than about the application. */
+  &__account {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    height: 52px;
+    margin-top: 10px;
+    padding: 0 6px 0 10px;
+    border: 1px solid @color-border;
+    border-radius: @radius-card;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    /* Two shapes wear this: a span beside the name, and the account menu's trigger in the narrow
+       rail, where the browser would otherwise draw its own outset border around the initial. */
+    border: none;
+    border-radius: @radius-pill;
+    background: @color-solid;
+    color: @color-text;
+    font-family: @font-ui;
+    font-size: @text-sm;
+    font-weight: @weight-strong;
+  }
+
+  &__accountText {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  &__accountName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: @text-base;
+    font-weight: @weight-medium;
+    color: @color-text;
+  }
+
+  &__accountRole {
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  &__accountAction {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: @control-md;
+    height: @control-md;
+    border: none;
+    border-radius: @radius-chip;
+    background: transparent;
+    color: @color-muted;
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      background @transition-fast,
+      color @transition-fast;
+
+    &:hover {
+      background: @color-fill-1;
+      color: @color-text;
+    }
+  }
+
+  /* The rail: icons only, every entry a square cell. */
+  &--collapsed {
+    width: @nav-narrow;
+    padding: @space-4 @space-3 @space-3;
+
+    .navigate__header {
+      justify-content: center;
+      padding: 0 0 @space-4;
     }
 
-    &--icon-only {
-      flex: none;
-      width: 32px;
-      height: 32px;
+    .navigate__list,
+    .navigate__footer {
+      align-items: center;
+    }
+
+    .navigate__item,
+    .navigate__utility {
+      justify-content: center;
+      width: @nav-icon-cell;
+      height: @nav-icon-cell;
+      padding: 0;
+    }
+
+    .navigate__separator {
+      width: @nav-icon-cell;
+      margin: @space-3 0;
+    }
+
+    .navigate__status {
       justify-content: center;
       padding: 0;
+    }
+
+    .navigate__badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      margin: 0;
+    }
+
+    .navigate__toggle {
+      width: @nav-icon-cell;
+      height: @nav-icon-cell;
+    }
+
+    .navigate__account {
+      justify-content: center;
+      width: @nav-icon-cell;
+      height: auto;
+      padding: 0;
       border: none;
-      background: transparent;
-      border-radius: @radius-btn;
-
-      &:hover {
-        background: rgba(251,113,133,0.08);
-      }
-    }
-  }
-
-  &__toggle-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 32px;
-    width: 32px;
-    flex-shrink: 0;
-    border: none;
-    background: transparent;
-    color: @color-faint;
-    cursor: pointer;
-    border-radius: @radius-btn;
-    transition: background @transition-fast, color @transition-fast;
-
-    &:hover {
-      background: rgba(255,255,255,0.06);
-      color: @color-muted;
-    }
-  }
-}
-
-// Semi Nav overrides
-.semi-navigation {
-  background: @color-surface !important;
-  border-right: none !important;
-}
-
-.semi-navigation-item {
-  border-radius: @radius-btn !important;
-  border: 1px solid transparent !important;
-  color: @color-muted !important;
-  transition: background @transition-fast, color @transition-fast, border-color @transition-fast !important;
-
-  &:hover {
-    color: @color-text !important;
-  }
-
-  &.semi-navigation-item-selected,
-  &[aria-selected="true"] {
-    background: rgba(224,74,56,0.12) !important;
-    border-color: rgba(224,74,56,0.25) !important;
-    color: @color-text !important;
-
-    .semi-navigation-item-icon {
-      color: @color-accent !important;
-    }
-  }
-}
-
-.semi-navigation-sub-title {
-  color: @color-muted !important;
-}
-
-// Collapsed state - icons perfectly centered
-.semi-navigation-collapsed {
-  // Text span is display:block and takes up flex space - must be removed so justify-content:center works
-  .semi-navigation-item-text {
-    display: none !important;
-  }
-
-  .semi-navigation-item,
-  .semi-navigation-sub-title {
-    margin: 2px 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    height: 36px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  .semi-navigation-item-inner,
-  .semi-navigation-sub-title-inner {
-    padding: 0 !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  // Semi adds margin-right to icons for text spacing - remove it when collapsed
-  .semi-navigation-item-icon,
-  .semi-navigation-sub-title-icon {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin: 0 !important;
-    margin-right: 0 !important;
-    padding: 0 !important;
-    width: auto !important;
-    min-width: 0 !important;
-  }
-}
-
-// Semi Nav.Footer - full width, no extra padding (our BEM class controls it)
-.semi-navigation-footer {
-  width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-// Collapsed submenu popup - actual class used by Semi UI is .semi-navigation-popover
-.semi-navigation-popover {
-  background: @color-elevated !important;
-  border: 1px solid @color-border !important;
-  border-radius: @radius-card !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
-  overflow: hidden !important;
-
-  .semi-navigation-item {
-    margin: 2px 6px !important;
-    color: @color-muted !important;
-    border: none !important;
-    border-radius: @radius-btn !important;
-
-    &:hover {
-      background: rgba(255,255,255,0.06) !important;
-      color: @color-text !important;
     }
 
-    &.semi-navigation-item-selected,
-    &.semi-dropdown-item-active {
-      background: rgba(224,74,56,0.10) !important;
-      border: none !important;
-      color: @color-text !important;
-
-      .semi-navigation-item-icon {
-        color: @color-accent !important;
-      }
+    .navigate__avatar {
+      cursor: pointer;
     }
   }
 }

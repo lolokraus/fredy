@@ -1,0 +1,53 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+.executionPage {
+  /* One line of the sentence the section describes: "Every 60 minutes", "Between 08:00 and 20:00".
+     The controls stand in the line, not under a heading. */
+  &__line {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    min-height: @control-md;
+    padding: @space-1 0;
+    flex-wrap: wrap;
+  }
+
+  /* The start of the sentence. A fixed column, so "Every", "Between" and "Time zone" line up and
+     the fields beside them form one edge. */
+  &__caption {
+    width: 88px;
+    flex: none;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  /* The "and" between the two times is a word, not a column. */
+  &__caption--inline {
+    width: auto;
+  }
+
+  &__time {
+    width: 112px;
+  }
+
+  &__zone {
+    min-width: 224px;
+  }
+
+  /* What the four controls above mean together. The same treatment as the summary of a travel time
+     entry: the hairline on the left says the sentence follows from the controls and is not another
+     field. */
+  &__summary {
+    margin-top: @space-3;
+    padding-left: @space-3;
+    border-left: 1px solid @color-border-bright;
+    font-size: @text-sm;
+    line-height: 1.5;
+    color: @color-text;
+  }
+}

@@ -1,0 +1,22 @@
+@import '../../tokens.less';
+
+/* A link that opens the ad on the portal. Shaped by whoever places it (`className`); on its own it
+   is a muted icon that brightens when pointed at. */
+.externalListingLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: @color-muted;
+  font-size: 16px;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: middle;
+  transition:
+    background-color @transition-fast,
+    color @transition-fast;
+
+  &:hover,
+  &:focus-visible {
+    color: @color-text;
+  }
+}

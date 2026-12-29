@@ -1,0 +1,188 @@
+@import '../../../tokens.less';
+
+/* The places every listing is measured against.
+ *
+ * One list holding two kinds of row - a named address and a kind of place - which share an anatomy
+ * on purpose: icon, name, where, how. Only the "where" line differs between them, so the layout is
+ * one grid rather than two, and a reader learns it once.
+ *
+ * This file exists mostly to take the inline styles out of the page. They were tolerable while
+ * there was one kind of row; duplicating them into a second kind is how two rows that are supposed
+ * to look identical start drifting apart. */
+
+.travelTimePage__row {
+  display: grid;
+  /* Icon, then everything, then the menu. The icon column is fixed so every row's content starts
+     on the same line whatever the icon is. */
+  grid-template-columns: 1.5rem 1fr auto;
+  gap: @space-3;
+  align-items: start;
+  padding: @space-4 0;
+
+  /* A hairline between rows rather than around them. Each entry is one line of a list, not a card,
+     and boxing them would suggest they are independent of one another when they are read together. */
+  & + .travelTimePage__row {
+    border-top: 1px solid @color-border;
+  }
+}
+
+.travelTimePage__icon {
+  /* On the first control's optical centre rather than its box top. */
+  line-height: @control-md;
+  font-size: @text-md;
+  text-align: center;
+  user-select: none;
+}
+
+.travelTimePage__body {
+  display: flex;
+  flex-direction: column;
+  gap: @space-2;
+  min-width: 0;
+}
+
+/* The name is a short label, not a sentence, and a full-width box invites an essay. */
+.travelTimePage__body > .semi-input-wrapper:first-child {
+  max-width: 220px;
+}
+
+.travelTimePage__controls {
+  display: flex;
+  gap: @space-2;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.travelTimePage__optionIcon {
+  margin-right: @space-2;
+}
+
+/* Name and destination on one line. They belong together - "Work" and the address are two halves
+   of the same statement - and stacked they were two of four lines per entry. */
+.travelTimePage__where {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+}
+
+.travelTimePage__name {
+  flex: 0 0 180px;
+}
+
+/* What this row will actually measure, said in words.
+ *
+ * A category picker next to a mode picker does not say "a supermarket nearby, on foot" by itself,
+ * and that sentence is the whole reason a place-type row is comprehensible without help text. The
+ * hairline on the left marks it as derived from the controls rather than as another field. */
+.travelTimePage__summary {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  padding-left: @space-3;
+  border-left: 1px solid @color-border-bright;
+  color: @color-text;
+  font-size: @text-sm;
+  line-height: 1.5;
+}
+
+.travelTimePage__edit {
+  flex: none;
+}
+
+.travelTimePage__more {
+  flex: none;
+}
+
+.travelTimePage__empty {
+  margin: 0 0 @space-3;
+  font-size: @text-sm;
+  line-height: 1.5;
+  color: @color-muted;
+}
+
+.travelTimePage__add {
+  display: flex;
+  gap: @space-3;
+  flex-wrap: wrap;
+  margin-top: @space-3;
+}
+
+/* Two buttons asking about a difference a first-time visitor does not know about, which is why
+   each says it underneath. Dashed, because they stand for a row that does not exist yet. */
+.travelTimePage__addOption {
+  flex: 1 1 240px;
+  box-sizing: border-box;
+  padding: @space-3 @space-4;
+  border: 1px dashed @color-border-bright;
+  border-radius: @radius-card;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color @transition-fast,
+    background @transition-fast;
+
+  &:hover {
+    border-style: solid;
+    border-color: @color-faint;
+    background: @color-fill-subtle;
+  }
+}
+
+.travelTimePage__addName {
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  font-size: @text-sm;
+  font-weight: @weight-medium;
+  color: @color-text;
+
+  .semi-icon {
+    color: @color-muted;
+  }
+}
+
+.travelTimePage__addHelp {
+  display: block;
+  margin-top: @space-1;
+  font-size: @text-xs;
+  line-height: 1.45;
+  color: @color-muted;
+}
+
+/* How far the sweeper has got. Sits above the list because it answers the question somebody arrives
+   with after saving - whether anything is happening - rather than commenting on any one row. The
+   count and the bar share a line; the explanation, when there is one, takes the line below. */
+.travelTimePage__progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: @space-1 @space-4;
+  margin-bottom: @space-4;
+
+  .settingsShell__inlineHint {
+    flex: 1 0 100%;
+    margin-top: 0;
+  }
+}
+
+.travelTimePage__progressBar {
+  flex: 1 1 200px;
+}
+
+.travelTimePage__progressText {
+  color: @color-muted;
+  font-size: @text-sm;
+}
+
+/* Two short fields side by side are two fields too narrow on a phone. */
+@media (max-width: 600px) {
+  .travelTimePage__where {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .travelTimePage__name {
+    flex: 1 1 auto;
+  }
+}

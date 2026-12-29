@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+.scamBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: @space-1;
+  height: 22px;
+  padding: 0 @space-2;
+  border: 1px solid rgb(@color-error-rgb / 40%);
+  border-radius: @radius-pill;
+  font-size: @text-xs;
+  font-weight: @weight-medium;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: @color-text;
+
+  // Die eigene Palette, nicht Semis. Das Dreieck traegt das Rot, das Wort steht in der Textfarbe:
+  // eine Pille wie jede andere Statusangabe, nur in der Farbe der Warnung getoent.
+  .semi-icon {
+    font-size: 11px;
+    color: @color-error;
+  }
+
+  // Auf einer Flaeche: ein Hauch der Fehlerfarbe, kein gefuellter Chip, der wie ein Knopf aussieht.
+  &--inline {
+    background: rgb(@color-error-rgb / 12%);
+  }
+
+  // Ueber einem Foto braucht die Pille eine eigene deckende Flaeche. Das sind die Tokens, die die
+  // Kartenoverlays fuer genau diesen Fall benutzen, und sie schlagen mit dem Theme um.
+  &--onImage {
+    position: absolute;
+    bottom: @space-2;
+    left: @space-2;
+    height: 26px;
+    padding: 0 @space-3;
+    background: @color-map-panel;
+    color: @color-map-panel-strong;
+  }
+}
+
+.scamBadge__why {
+  ul {
+    margin: @space-1 0 0;
+    padding-left: @space-4;
+  }
+
+  li {
+    margin: 0;
+  }
+}

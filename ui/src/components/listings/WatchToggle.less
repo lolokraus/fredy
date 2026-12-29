@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/* A star, outlined when off and filled when on. In the text colour, not red: being on the watch
+   list is a state somebody chose, and red is kept for the one action a page is about. */
+.watchToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  transition:
+    background @transition-fast,
+    color @transition-fast;
+
+  /* On the photograph: the map-panel surface, which stays legible over any picture and turns with
+     the theme. */
+  &--overlay {
+    position: absolute;
+    top: @space-2;
+    right: @space-2;
+    width: @control-md;
+    height: @control-md;
+    border-radius: @radius-pill;
+    background: @color-map-panel;
+    color: @color-map-panel-strong;
+  }
+
+  /* In the table row's action group, the size of the buttons beside it. */
+  &--inline {
+    width: @control-sm;
+    height: @control-sm;
+    border-radius: @radius-pill;
+    background: transparent;
+    color: @color-muted;
+
+    &:hover {
+      background: @color-fill-1;
+      color: @color-text;
+    }
+  }
+
+  &--on {
+    color: @color-text;
+  }
+
+  &--overlay&--on {
+    color: @color-map-panel-strong;
+  }
+}

@@ -1,0 +1,132 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+.affordabilityPanel {
+  // Every control here is label-over-input of the same height, so aligning on the bottom edge
+  // puts the inputs and the button on one baseline. Field help lives in the label popover
+  // rather than under the input for exactly this reason - a hint line would push its own
+  // input up and break the row.
+  &__controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: @space-4;
+    margin-bottom: @space-5;
+
+    .financeField {
+      flex: 1 1 200px;
+      max-width: 280px;
+    }
+  }
+
+  &__run {
+    flex: 0 0 auto;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: @space-8 0;
+  }
+
+  /* The counts between two rules, like the dashboard's figures: a figure over the words that name
+     it, no tiles. */
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-5 @space-10;
+    padding: @space-5 0;
+    margin-bottom: @space-4;
+    border-top: 1px solid @color-border;
+    border-bottom: 1px solid @color-border;
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: @space-1;
+  }
+
+  &__stat-value {
+    font-size: @text-2xl;
+    font-weight: @weight-strong;
+    letter-spacing: -0.015em;
+    color: @color-text;
+    line-height: 1.1;
+  }
+
+  &__stat-label {
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__note {
+    display: block;
+    margin-bottom: @space-4;
+    line-height: 1.5;
+  }
+
+  &__table {
+    margin-top: @space-5;
+  }
+
+  &__num {
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    white-space: nowrap;
+  }
+
+  /* The figure with what kind of figure it is underneath, because the table mixes rents and
+     purchase prices in one column and the number alone does not say which. */
+  &__stacked {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  &__sub {
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  /* Whether a row is a rental or a purchase: a fact about the row, so a plain pill. */
+  &__deal {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 @space-2;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-pill;
+    font-size: @text-xs;
+    font-weight: @weight-medium;
+    color: @color-text;
+    white-space: nowrap;
+  }
+
+  &__verdict {
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    white-space: nowrap;
+  }
+
+  /* A link in a table cell: the title in the link colour, underlined on hover. The focus ring is the
+     global one. */
+  &__link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: @color-link;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

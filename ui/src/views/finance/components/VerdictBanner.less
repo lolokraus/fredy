@@ -1,0 +1,43 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+/* The verdict as a sentence at the head of the answer, not as a box: no tint, no edge, no dot. The
+   verdict word carries its colour, the figures after it stay in the text colour, and the advice
+   follows in the muted one. */
+.verdictBanner {
+  display: flex;
+  flex-direction: column;
+  gap: @space-1;
+  margin-bottom: @space-5;
+
+  &__headline {
+    font-size: @text-lg;
+    font-weight: @weight-medium;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: @color-text;
+  }
+
+  &__word {
+    font-weight: @weight-strong;
+  }
+
+  &__advice {
+    max-width: 68ch;
+    font-size: @text-sm;
+    color: @color-muted;
+    line-height: 1.5;
+  }
+
+  &--compact {
+    margin-bottom: @space-3;
+
+    .verdictBanner__headline {
+      font-size: @text-base;
+    }
+  }
+}

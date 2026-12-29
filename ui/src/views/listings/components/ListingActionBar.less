@@ -1,0 +1,196 @@
+@import '../../../tokens.less';
+
+/* The page's one row of controls.
+
+   No `backdrop-filter` here, and none anywhere above the map: a filtered ancestor becomes the
+   containing block for `position: fixed`, and the map on this page goes fullscreen by becoming
+   exactly that. The bar is opaque instead, which over a flat app background looks the same. */
+.listing-actionbar {
+  position: sticky;
+  /* A sticky offset is measured inside the scroll container's padding, so `top: 0` held the bar the
+     content area's top padding below the window edge, with the page scrolling through the strip
+     above it. Pulled up by exactly that padding (App.less, `.app__content`), the opaque bar covers
+     it. */
+  top: -@space-9;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: @space-2;
+  height: 64px;
+  padding: 0;
+  background: @color-base;
+  border-bottom: 1px solid @color-border;
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  // One height for every control in the row including the anchor, so the bar reads as one row of
+  // equals rather than as a button next to a link.
+  .semi-button,
+  &__open {
+    height: @control-md;
+  }
+
+  &__back {
+    color: @color-muted !important;
+    padding-left: 0 !important;
+
+    &:hover {
+      color: @color-text !important;
+      background: transparent !important;
+    }
+  }
+
+  // The two icon-only controls: round, borderless, muted until pointed at. They are the tertiary
+  // tier - reachable, but never competing with the one thing the page wants you to do.
+  &__watch,
+  &__more {
+    flex: none;
+    width: @control-md;
+    border-radius: @radius-pill !important;
+    color: @color-muted !important;
+    background: transparent !important;
+    font-size: @text-lg;
+
+    &:hover {
+      color: @color-text !important;
+      background: @color-fill-1 !important;
+    }
+  }
+
+  // Watched: the star filled in the text colour. Being on the watch list is a state somebody chose,
+  // and red is kept for the action the page is about.
+  &__watch--active {
+    color: @color-text !important;
+  }
+
+  /* Still an anchor rather than a button, because it leaves the app and the browser's own
+     middle-click and "open in new tab" have to keep working. Drawn as the outlined secondary every
+     other button of that rank is. */
+  &__open {
+    // An anchor is content-box, and its border made it 2px larger than the buttons beside it.
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: @space-2;
+    padding: 0 @space-4;
+    max-width: 22rem;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-btn;
+    background: transparent;
+    color: @color-text;
+    font-size: @text-base;
+    font-family: @font-ui;
+    font-weight: @weight-medium;
+    text-decoration: none;
+    transition:
+      background @transition-fast,
+      border-color @transition-fast;
+
+    &:visited {
+      color: @color-text;
+    }
+
+    &:hover {
+      color: @color-text;
+      background: @color-fill-1;
+    }
+
+    svg {
+      flex: none;
+      color: @color-muted;
+    }
+  }
+
+  &__open-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Says that what follows is of a different order, which a gap alone does not.
+  &__divider {
+    width: 1px;
+    height: @space-6;
+    margin: 0 @space-2;
+    background: @color-border;
+  }
+
+  // The solid red primary comes from the global button rules. Only its padding is the bar's own.
+  &__primary {
+    padding: 0 @space-5 !important;
+  }
+
+  @media (max-width: 1180px) {
+    &__open {
+      max-width: 14rem;
+    }
+  }
+
+  /* On a phone the bar leaves the top of the document and pins itself to the bottom edge. The
+     primary action takes the width; "open listing" keeps its icon and drops its label, and the
+     back button goes entirely - the browser and the app both have one already. */
+  @media (max-width: 768px) {
+    position: fixed;
+    // On top of the tab bar rather than on the viewport's edge, or the bar covers it. MobileNav.less
+    // publishes its height, which already includes the home indicator's strip.
+    inset: auto 0 var(--tabbar-height) 0;
+    height: auto;
+    padding: @space-3 @space-4;
+    border-top: 1px solid @color-border;
+    border-bottom: 0;
+
+    &__spacer,
+    &__divider,
+    &__open-label {
+      display: none;
+    }
+
+    // Important, because `.semi-button.semi-button-with-icon` is two classes and sets
+    // `display: inline-flex`, which outranks the single class here whatever loads first.
+    &__back {
+      display: none !important;
+    }
+
+    // Not allowed to shrink: beside the primary button, which takes the rest of the row, the icon
+    // controls were squeezed below their width and the anchor into a narrow pill.
+    &__open {
+      flex: none;
+      width: @control-lg;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .semi-button,
+    &__open {
+      height: @control-lg;
+    }
+
+    // Important, because Index.less sizes every icon-only button through
+    // `.semi-button.semi-button-with-icon-only`, which outranks this single class.
+    &__watch,
+    &__more {
+      width: @control-lg !important;
+    }
+
+    // Whatever the row has left, which on a small phone is less than a long label needs. Shortened
+    // with an ellipsis rather than pushed past the right edge.
+    &__primary {
+      flex: 1 1 auto;
+      min-width: 0;
+
+      .semi-button-content {
+        min-width: 0;
+      }
+
+      // Semi makes it a flex container, and an ellipsis is only drawn by a block one.
+      .semi-button-content-right {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}

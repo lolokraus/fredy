@@ -1,83 +1,311 @@
-.login {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  position: relative;
+@import '../../tokens.less';
 
-  &__bgImage {
-    background-size: cover;
-    background-position: center;
-    filter: blur(10px) brightness(0.4);
-    -webkit-filter: blur(10px) brightness(0.4);
-    position: absolute;
-    top: -20px;
-    left: -20px;
-    right: -20px;
-    bottom: -20px;
-    z-index: 0;
+/* Constants that are only true for this screen. */
+@login-panel-w: 800px;
+@login-stack-below: 700px;
+
+/* Grain for the frosted glass. Without it, a large blurred area shows banding. */
+@login-glass-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+/* Dither for the backdrop: grey noise around mid-grey, blended with overlay, so it nudges every
+   pixel a few colour steps up or down without lightening the page. A faint red over near-black has
+   only a few dozen steps across the glow, which otherwise show as rings. */
+@login-dither-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+
+/* Glow and vignette fade along an eased curve of several stops, not a single straight ramp, whose
+   start and end read as hard edges on a dark ground. */
+@login-glow: radial-gradient(
+  40vmax 32vmax at 50% 45%,
+  rgb(@color-accent-rgb / 20%) 0%,
+  rgb(@color-accent-rgb / 16%) 16%,
+  rgb(@color-accent-rgb / 10.4%) 34%,
+  rgb(@color-accent-rgb / 5.2%) 52%,
+  rgb(@color-accent-rgb / 1.8%) 70%,
+  transparent 86%
+);
+@login-vignette: radial-gradient(
+  ellipse 85% 80% at 50% 45%,
+  transparent 50%,
+  color-mix(in srgb, @color-base 25%, transparent) 66%,
+  color-mix(in srgb, @color-base 60%, transparent) 82%,
+  @color-base 100%
+);
+
+/* Glass tones. The login always paints in the dark theme (the user's setting is not known yet),
+   so the hairlines are literal white and the wells literal black over the backdrop. */
+@login-glass-clear: rgb(@color-surface-rgb / 30%);
+@login-glass-frost: rgb(@color-surface-rgb / 66%);
+@login-glass-well: rgba(0, 0, 0, 0.3);
+@login-glass-line: rgba(255, 255, 255, 0.12);
+
+/* A glass panel over an animated dot field (LoginBackdrop.jsx), the login of pm2-hawkeye. The brand
+   half is clear glass that lets the dots show through, the form half is frosted so the fields stay
+   calm. */
+.login {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: @space-6;
+  overflow: hidden;
+  background: @color-base;
+
+  /* Layers, bottom to top: the glow as the backdrop's own background, the dots of the canvas, the
+     vignette (::before) that fades both out towards the edges, and the dither (::after) over
+     everything. The opaque ground matters: the fixed backdrop is its own blending group, and
+     without a ground under the glow the dither has nothing dark to blend with and turns the page
+     grey. */
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: @login-glow, @color-base;
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      /* The colour the dots are drawn in; LoginBackdrop reads it off the canvas. */
+      color: @color-accent-text;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: @login-vignette;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: @login-dither-grain;
+      mix-blend-mode: overlay;
+      opacity: 0.5;
+    }
   }
 
-  &__loginWrapper {
+  /* No entrance animation: an ancestor with opacity below 1 cuts the backdrop-filter of both halves
+     off from the backdrop. Should one come back, animate transform only. */
+  &__panel {
     position: relative;
-    z-index: 1;
-    background: rgba(20, 20, 25, 0.7);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 24px;
-    padding: 3rem;
-    width: 90%;
-    max-width: 500px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(100%, @login-panel-w);
+    overflow: hidden;
+    border: 1px solid @login-glass-line;
+    border-radius: @radius-card;
+    box-shadow:
+      inset 0 1px 0 @login-glass-line,
+      @shadow-lg;
+  }
+
+  /* Clear glass: a light blur, so the dots behind stay recognisable. */
+  &__brand {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-
-  }
-
-  &__logoWrapper {
-    margin-bottom: 2.5rem;
-    display: flex;
     justify-content: center;
-    width: 100%;
+    gap: @space-4;
+    padding: @space-10 @space-8 @space-6;
+    background: @login-glass-grain, @login-glass-clear;
+    -webkit-backdrop-filter: blur(6px) saturate(130%);
+    backdrop-filter: blur(6px) saturate(130%);
+    border-right: 1px solid @login-glass-line;
 
+    /* The auto margins above the logo and above the version share the free height, so the brand
+       stays centred and the version sits at the bottom. */
     .logo {
+      display: block;
       position: static !important;
       max-width: 100%;
       height: auto;
+      margin-top: auto;
     }
   }
 
-  form {
-    width: 100%;
+  &__tagline {
+    max-width: 30ch;
+    margin: 0;
+    font-size: @text-sm;
+    line-height: 1.6;
+    color: @color-muted;
+  }
+
+  &__version {
+    margin: auto 0 0;
+    padding-top: @space-4;
+    font-family: @font-mono;
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  /* Frosted glass: a heavy blur, so nothing behind competes with the fields. */
+  &__formSide {
     display: flex;
     flex-direction: column;
-    gap: 1.2rem;
+    gap: @space-5;
+    padding: @space-10 @space-8;
+    background: @login-glass-grain, @login-glass-frost;
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
   }
 
-  &__inputGroup {
-    width: 100%;
+  &__title {
+    margin: 0;
+    font-size: @text-lg;
+    font-weight: @weight-strong;
+    color: @color-text;
   }
 
-  // Mobile responsiveness
-  @media (max-width: 480px) {
-    &__loginWrapper {
-      padding: 2rem 1.5rem;
-      width: 95%;
-      border-radius: 20px;
-      background: rgba(20, 20, 25, 0.85);
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: @space-4;
+  }
 
-      &::after {
-        opacity: 0.2;
-        filter: blur(10px);
-      }
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: @space-2;
+  }
+
+  &__label {
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    color: @color-muted;
+    transition: color @transition-fast;
+  }
+
+  &__field:focus-within &__label {
+    color: @color-text;
+  }
+
+  &__capsHint {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    font-size: @text-sm;
+    color: @color-warning;
+  }
+
+  &__capsHint svg {
+    flex: none;
+    font-size: 15px;
+  }
+
+  /* The fields sink into the frosted glass. Semi switches focus rings off globally (Index.less);
+     the fields bring the accent one back. */
+  .semi-input-wrapper {
+    background: @login-glass-well;
+    border-color: @login-glass-line;
+    transition:
+      border-color @transition-fast,
+      box-shadow @transition-fast;
+
+    &:hover {
+      background: @login-glass-well;
+    }
+  }
+
+  .semi-input-wrapper-focus {
+    border-color: rgb(@color-accent-rgb / 55%) !important;
+    box-shadow: 0 0 0 3px rgb(@color-accent-rgb / 18%) !important;
+  }
+
+  &__submit.semi-button {
+    margin-top: @space-1;
+  }
+
+  /* The line between the password form and the passkey button. */
+  &__or {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    font-size: @text-xs;
+    color: @color-muted;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: @color-border;
+    }
+  }
+
+  /* "Forgot password/passkey?" under the login buttons, quieter than them. */
+  &__forgot.semi-button {
+    align-self: center;
+    margin-top: -@space-2;
+    color: @color-muted;
+
+    &:hover {
+      color: @color-text;
+    }
+  }
+
+  /* "Write a new code" and "Back to login" under the reset form. */
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: @space-2;
+    margin-top: -@space-2;
+  }
+
+  @media (max-width: @login-stack-below) {
+    padding: @space-4;
+
+    &__panel {
+      grid-template-columns: 1fr;
     }
 
-    &__logoWrapper {
-      margin-bottom: 1.5rem;
+    &__brand {
+      padding: @space-6;
+      border-right: 0;
+      border-bottom: 1px solid @login-glass-line;
+    }
+
+    &__formSide {
+      padding: @space-6;
     }
   }
+}
+
+/* Solid panels where glass is unavailable or unwanted. The halves keep the tones of the app's
+   panels, so nothing loses contrast. */
+.login-solid() {
+  .login__brand {
+    background: @color-elevated;
+  }
+
+  .login__formSide {
+    background: @color-surface;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .login-solid();
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .login-solid();
+}
+
+@media (prefers-contrast: more) {
+  .login__panel {
+    border-color: @color-border-bright;
+  }
+
+  .login-solid();
 }

@@ -1,0 +1,125 @@
+@import '../../tokens.less';
+
+.connectivity {
+  font-size: @text-sm;
+
+  &--state {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    padding: @space-1 0;
+  }
+
+  &__headline {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: @space-1 @space-2;
+    margin-bottom: @space-2;
+  }
+
+  /* The figure the section is about, set like every other headline figure: the interface face,
+     large and semibold, no tabular digits. */
+  &__speed {
+    font-size: @text-2xl;
+    font-weight: @weight-strong;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    color: @color-text;
+  }
+
+  &__unit {
+    color: @color-muted;
+  }
+
+  /* The share as a bar, directly under the figure it qualifies. A number that big wants something
+     to be measured against, and "100 %" in words is easy to read past. Drawn in the text colour on
+     the track: it is a quantity, not a verdict. */
+  &__meter {
+    height: 4px;
+    margin: 2px 0 @space-3;
+    border-radius: @radius-pill;
+    background: @color-fill-2;
+    overflow: hidden;
+  }
+
+  &__meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: @radius-pill;
+    background: @color-text;
+  }
+
+  /* The share is what keeps the headline honest: the registers describe a cell, not a building. */
+  &__share {
+    margin-left: auto;
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: @space-1 @space-3;
+    padding: @space-2 0;
+
+    & + & {
+      border-top: 1px solid @color-border;
+    }
+  }
+
+  &__label {
+    color: @color-muted;
+    min-width: 5.5rem;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-1;
+  }
+
+  /* Three states, told apart at a glance rather than by reading, as pills.
+
+     Green here means one thing only: available. It is the tint and the edge that carry it, the
+     words stay in the text colour, because green words on a green tint fall below AA in one theme
+     or the other. */
+  &__chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: @space-1;
+    white-space: nowrap;
+    padding: 2px @space-2;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-pill;
+    font-size: @text-xs;
+    line-height: 1.4;
+    color: @color-text;
+
+    // Available.
+    &--on {
+      background: rgb(@color-success-rgb / 12%);
+      border-color: rgb(@color-success-rgb / 40%);
+    }
+
+    // Not available. Hollow and dashed, so absence looks like absence.
+    &--off {
+      background: transparent;
+      border-style: dashed;
+      color: @color-muted;
+    }
+
+    /* Coverage that only exists through somebody else's network. Real, but not the operator's own,
+       and the difference is one a contract can take away. */
+    &--roaming {
+      border-style: dashed;
+    }
+  }
+
+  &__attribution {
+    display: block;
+    margin-top: @space-2;
+    font-size: @text-xs;
+  }
+}

@@ -1,0 +1,200 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+/* One setting per row: the name on the left, the control on the right, a hairline between two
+   rows. The row is as tall as a field plus a little air, so a column of them reads as a list
+   rather than as controls stacked edge to edge. */
+.adminField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: @space-4;
+  min-height: @control-md;
+  padding: @space-2 0;
+
+  & + .adminField {
+    border-top: 1px solid @color-border;
+  }
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: @space-2;
+    min-width: 0;
+    font-size: @text-sm;
+    color: @color-text;
+  }
+
+  // The same gesture as the mark beside a section title, so both levels explain themselves alike:
+  // a quiet glyph that brightens on hover and on focus.
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: @color-muted;
+    cursor: help;
+    flex: none;
+    transition: color @transition-fast;
+
+    &:hover,
+    &:focus-visible {
+      color: @color-text;
+    }
+  }
+
+  &__help {
+    max-width: 22rem;
+    padding: @space-2 @space-3;
+    color: @color-text;
+    font-size: @text-sm;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  &__control {
+    flex: none;
+
+    // A free text field is as long as its value and takes the rest of the row. The same rule
+    // `.adminRow__control--grow` carries for the system page, one level up.
+    &--grow {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    // Figures right-aligned, in the interface face like every other figure. Three retention values
+    // under one another are a column, and a column is compared - the right edge is what lines them
+    // up, not a monospaced face.
+    .semi-input-number {
+      width: 112px;
+    }
+
+    // Suffix and value share the 112px. With a seven-letter suffix - "Dateien" on System, "Minuten"
+    // on Execution - the value was left 14px, and two digits could no longer be seen. The row grows
+    // past the 112px in those two cases instead of hiding its value.
+    .semi-input-number input {
+      text-align: right;
+      min-width: 48px;
+    }
+  }
+
+  // A path or a URL is as long as it is and gets the whole line, its name above it.
+  &--wide {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: @space-2;
+
+    .adminField__control {
+      width: 100%;
+      flex: 1 1 auto;
+    }
+  }
+}
+
+/*
+ * The system page sets related fields side by side rather than under one another. The group title
+ * and the section title say what they are about, and the suffix inside each field says the rest:
+ * "14 days", "10 MB", "20 files" need no second label beside them repeating the section title.
+ * Where there is no suffix - port, base URL, database path - the control carries an `aria-label`,
+ * so a screen reader still gets the name.
+ */
+.adminRow {
+  display: flex;
+  align-items: center;
+  gap: @space-3;
+  flex-wrap: wrap;
+
+  &__control {
+    flex: none;
+
+    .semi-input-number {
+      width: 112px;
+    }
+
+    .semi-input-number input {
+      text-align: right;
+    }
+  }
+
+  // A path or a URL is as long as it is and takes the rest of the row.
+  &__control--grow {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  // On a phone the fields of a row share its width instead of keeping their desktop 112px, which
+  // left three of them wrapping onto two lines with a gap at the end. A path or a URL takes a line
+  // of its own.
+  @media (max-width: 768px) {
+    &:not(.adminRow--stack) &__control {
+      flex: 1 1 0;
+      min-width: 0;
+
+      .semi-input-number {
+        width: 100%;
+      }
+    }
+
+    &:not(.adminRow--stack) &__control--grow {
+      flex-basis: 100%;
+    }
+  }
+
+  // Checkboxes carry their own label and therefore stand under one another: side by side, two
+  // labels read as one.
+  &--stack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: @space-3;
+  }
+}
+
+/*
+ * One box, not four.
+ *
+ * Semi nests them: `.semi-input-number` holds `.semi-input-wrapper`, which holds `.semi-input` and
+ * the suffix, and beside the wrapper stands `.semi-input-number-suffix-btns` as a box of its own.
+ * The global field rule makes the wrapper the one box with an edge; everything inside it stays
+ * transparent, and nothing outside it adds padding - an inset on the outer element pushed every
+ * number field 8px in from the edge every other control starts at.
+ */
+.adminField__control,
+.adminRow__control {
+  .semi-input-number {
+    .semi-input {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
+
+    // Semi puts 12px between value and suffix. Four are enough to read them as two things; the
+    // right side keeps the field's own inset, so the unit does not touch the edge.
+    .semi-input-suffix {
+      margin: 0 @space-3 0 @space-1;
+    }
+
+    // Suffix and value share the width. Without a minimum the value got 18px next to "Dateien"
+    // and two digits could no longer be read.
+    input {
+      min-width: 36px;
+    }
+  }
+
+  /* No steppers. The field is a box with a value and a suffix in it, and the 112px only add up
+     without them: 48px for the value and 52px for the longest suffix are 100 of 112, the steppers'
+     14px made it 114 and the suffix ran under the arrows. These figures are typed, not clicked -
+     `min`/`max` on the field and the checks in `useAdminSettings` still hold the limits. */
+  .semi-input-number-suffix-btns {
+    display: none;
+  }
+
+  // The suffix belongs to the value, not to the edge: muted, so the figure leads the row.
+  .semi-input-suffix-text {
+    color: @color-muted;
+    font-family: @font-ui;
+    font-weight: 400;
+  }
+}

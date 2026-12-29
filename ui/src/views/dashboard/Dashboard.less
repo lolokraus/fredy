@@ -1,35 +1,562 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
 @import '../../tokens.less';
 
+/* Constants that are only true for this page. tokens.less carries the app-wide names and has to
+   stay free of rules, so a value that means something here and nowhere else lives here. */
+@dash-gap: @space-10;
+@dash-two-up: 1100px;
+@dash-one-up: 560px;
+@dash-jobs-min: 480px;
+@dash-activity-min: 340px;
+@dash-spark-w: 72px;
+@dash-spark-h: 24px;
+@dash-count-w: 72px;
+@dash-trend-h: 112px;
+@dash-chip-h: 24px;
+@dash-action-h: 40px;
+@dash-tight: 2px;
+@dash-legend-gap: 6px;
+
+/* One column of sections separated by space, not by boxes. The only boxed thing on the page is the
+   attention notice, because it is the only thing that asks for action. */
 .dashboard {
   display: flex;
   flex-direction: column;
+  gap: @dash-gap;
   flex: 1;
 
-  &__section-label {
-    display: block;
-    font-size: @text-xs;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: @color-faint;
-    margin-bottom: 10px;
-    margin-top: 1.5rem;
+  /* The page heading carries its own bottom margin for pages that stack things under it; here the
+     column gap already spaces it. */
+  .page-heading {
+    margin-bottom: 0;
   }
 
-  &__row {
-    margin-bottom: 8px;
-    flex-wrap: wrap;
+  &__action.semi-button {
+    height: @dash-action-h;
+    padding: 0 @space-4;
   }
 
-  &__pie-wrapper {
-    background: #23242a;
-    border: 1px solid #37404e;
-    border-radius: @radius-card;
-    padding: 28px;
-    max-height: 320px;
-    flex: 1;
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: @space-2;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__statusDot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: @radius-pill;
+    background: @color-success;
+
+    &--stale {
+      background: @color-warning;
+    }
+  }
+
+  /* The notice tinted in amber at a low strength, so it is found without shouting. */
+  &__attention {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: @space-2;
+    padding: @space-3 @space-3 @space-3 @space-4;
+    border: 1px solid rgb(@color-warning-rgb / 28%);
+    border-radius: @radius-card;
+    background: rgb(@color-warning-rgb / 7%);
+  }
+
+  &__attentionItem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: @space-3;
+  }
+
+  &__attentionIcon {
+    flex: none;
+    font-size: 18px;
+    color: @color-warning;
+  }
+
+  &__attentionText {
+    flex: 1 1 320px;
+    min-width: 0;
+    color: @color-text;
+  }
+
+  &__attentionMore {
+    padding-left: @space-8;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: @space-4;
+    min-width: 0;
+  }
+
+  &__sectionHead {
+    display: flex;
+    align-items: baseline;
+    gap: @space-3;
+  }
+
+  &__sectionTitle {
+    margin: 0;
+    font-size: @text-lg;
+    font-weight: @weight-strong;
+    letter-spacing: -0.01em;
+    color: @color-text;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: @space-1;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: @font-ui;
+    font-size: @text-base;
+    font-weight: @weight-medium;
+    color: @color-link;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    svg {
+      font-size: 15px;
+    }
+  }
+
+  /* Newest hits: four photographs in a row, two on a tablet, one on a phone. */
+  &__listings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: @space-6 @space-5;
+
+    @media (max-width: @dash-two-up) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: @dash-one-up) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__listing {
+    display: flex;
+    flex-direction: column;
+    gap: @space-3;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: @color-text;
+    font-family: @font-ui;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover .dashboard__listingTitle {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__listingMedia {
+    position: relative;
+    display: block;
+  }
+
+  &__listingPhoto {
+    aspect-ratio: 4 / 3;
+    border-radius: @radius-chip;
+  }
+
+  /* How old the listing is, on the photo, because it is the first thing someone deciding whether
+     to call cares about. Set on the map-panel surface, which stays legible over any photograph. */
+  &__listingAge {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    display: inline-flex;
+    align-items: center;
+    height: @dash-chip-h;
+    padding: 0 @space-2;
+    border-radius: 4px;
+    background: @color-map-panel;
+    color: @color-map-panel-strong;
+    font-size: @text-xs;
+    font-weight: @weight-medium;
+  }
+
+  &__listingBody {
+    display: flex;
+    flex-direction: column;
+    gap: @dash-tight;
+    min-width: 0;
+  }
+
+  &__listingPrice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: @space-1 @space-2;
+  }
+
+  &__listingAmount {
+    font-size: @text-xl;
+    font-weight: @weight-strong;
+    letter-spacing: -0.01em;
+  }
+
+  &__listingSqm {
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  /* The living space, the same pill as on the listing cards (issue 538), at the end of the price
+     row. */
+  &__listingSize {
+    margin-left: auto;
+    align-self: center;
+    padding: 0 @space-2;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-pill;
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    line-height: 1.8;
+    white-space: nowrap;
+    color: @color-text;
+  }
+
+  &__listingTitle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: @weight-medium;
+  }
+
+  /* Wraps rather than ending in an ellipsis, which cut the portal off a four-up card. The
+     `overflow-wrap` is for the one word longer than the card. */
+  &__listingMeta {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__listingBelow {
+    margin-top: @space-1;
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    color: @color-success;
+  }
+
+  &__latestEmpty {
+    margin: 0;
+    color: @color-muted;
+  }
+
+  /* The standing figures: one line between two rules, four cells divided by hairlines. */
+  &__kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid @color-border;
+    border-bottom: 1px solid @color-border;
+
+    @media (max-width: @dash-two-up) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: @dash-one-up) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__kpi {
+    display: flex;
+    flex-direction: column;
+    gap: @space-1;
+    min-width: 0;
+    padding: @space-5 @space-6;
+    border: none;
+    border-left: 1px solid @color-border;
+    background: none;
+    color: @color-text;
+    font-family: @font-ui;
+    text-align: left;
+    cursor: pointer;
+    transition: background @transition-fast;
+
+    &:first-child {
+      padding-left: 0;
+      border-left: none;
+    }
+
+    &:hover {
+      background: @color-fill-subtle;
+    }
+
+    @media (max-width: @dash-two-up) {
+      &:nth-child(odd) {
+        padding-left: 0;
+        border-left: none;
+      }
+
+      &:nth-child(n + 3) {
+        border-top: 1px solid @color-border;
+      }
+    }
+
+    @media (max-width: @dash-one-up) {
+      padding-left: 0;
+      border-left: none;
+
+      &:nth-child(n + 2) {
+        border-top: 1px solid @color-border;
+      }
+    }
+  }
+
+  &__kpiLabel {
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__kpiValue {
+    font-size: @text-2xl;
+    font-weight: @weight-strong;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  &__kpiMeta {
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  /* The change against the previous week. Both directions carry the same weight: green for growth
+     and grey for a collapse would read as "nothing happened" for the one number on this page that
+     should send someone to their job settings. */
+  &__delta {
+    font-weight: @weight-medium;
+
+    &--up {
+      color: @color-success;
+    }
+
+    &--down {
+      color: @color-error;
+    }
+  }
+
+  /* The searches on the left, the activity on the right; stacked once there is no room for both. */
+  &__columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-12;
+  }
+
+  &__jobsSection {
+    flex: 999 1 @dash-jobs-min;
+    gap: @space-3;
+  }
+
+  &__activity {
+    display: flex;
+    flex-direction: column;
+    gap: @space-7;
+    flex: 1 1 @dash-activity-min;
+    min-width: 0;
+  }
+
+  &__jobs {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid @color-border;
+  }
+
+  &__jobRow {
+    display: flex;
+    align-items: center;
+    gap: @space-4;
+    width: 100%;
+    padding: @space-4 0;
+    border: none;
+    border-top: 1px solid @color-border;
+    background: none;
+    color: @color-text;
+    font-family: @font-ui;
+    text-align: left;
+    cursor: pointer;
+    transition: background @transition-fast;
+
+    &:hover {
+      background: @color-fill-subtle;
+    }
+  }
+
+  &__jobDot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: @radius-pill;
+
+    &--ok {
+      background: @color-success;
+    }
+
+    &--attention {
+      background: @color-warning;
+    }
+
+    &--paused {
+      border: 1.5px solid @color-faint;
+    }
+  }
+
+  &__jobText {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__jobName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: @weight-medium;
+
+    &--paused {
+      color: @color-muted;
+    }
+  }
+
+  &__jobMeta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: @text-sm;
+    color: @color-muted;
+
+    &--attention {
+      color: @color-warning;
+    }
+  }
+
+  &__jobSpark {
+    flex: none;
+    width: @dash-spark-w;
+    height: @dash-spark-h;
+    color: @color-chart-2;
+
+    &--quiet {
+      color: @color-chart-5;
+    }
+
+    @media (max-width: @dash-one-up) {
+      display: none;
+    }
+  }
+
+  &__jobCount {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    width: @dash-count-w;
+  }
+
+  &__jobTotal {
+    font-size: 17px;
+    font-weight: @weight-strong;
+
+    &--quiet {
+      color: @color-muted;
+    }
+  }
+
+  &__jobWindow {
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  /* Fourteen daily bars. */
+  &__trend {
+    height: @dash-trend-h;
+    border-bottom: 1px solid @color-border-bright;
+  }
+
+  &__trendLegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @dash-legend-gap @space-5;
+    margin-top: -@dash-legend-gap;
+  }
+
+  &__trendKey {
+    display: inline-flex;
+    align-items: center;
+    gap: @dash-legend-gap;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__trendSwatch {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: @color-chart-3;
+
+    &--current {
+      background: @color-accent;
+    }
+  }
+
+  &__trendAxis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -@space-2;
+    font-size: @text-xs;
+    color: @color-muted;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: @space-3;
+    max-width: 46ch;
+    margin: @space-12 auto;
+    text-align: center;
+  }
+
+  &__empty-title {
+    margin: 0 !important;
+  }
+
+  &__empty-body {
+    line-height: 1.6;
   }
 }

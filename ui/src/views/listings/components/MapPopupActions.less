@@ -1,0 +1,47 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+/* One outlined button that says where the popup leads, and two round muted icons beside it: the
+   same tools, in the same register, as under every listing card. */
+.mapPopupActions {
+  display: flex;
+  align-items: center;
+  gap: @space-1;
+
+  &__details.semi-button {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: @space-1;
+  }
+
+  &__open,
+  &__more.semi-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    // The box, border included, so the bare anchor and Semi's button come out the same size.
+    box-sizing: border-box;
+    width: @control-sm;
+    height: @control-sm;
+    padding: 0;
+    flex: none;
+    border: 0;
+    border-radius: @radius-pill;
+    background: transparent;
+    color: @color-muted;
+    font-size: @text-md;
+
+    &:hover {
+      color: @color-text;
+      background: @color-fill-1;
+    }
+  }
+
+  &__open {
+    text-decoration: none;
+  }
+}

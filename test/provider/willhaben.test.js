@@ -3,129 +3,168 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import * as similarityCache from '../../lib/services/similarity-check/similarityCache.js';
 import { mockFredy, providerConfig } from '../utils.js';
-import { get } from '../mocks/mockNotification.js';
 import * as provider from '../../lib/provider/willhaben.js';
 
-// Willhaben is fetch-based: it retrieves the search page HTML and parses the
-// embedded __NEXT_DATA__ JSON. In offline mode the global fetch is mocked to
-// serve test/testFixtures/willhaben.html.
+/**
+ * willhaben, Austria's largest property portal and the first provider Fredy ships that is not
+ * German.
+ *
+ * The results are read out of the page's `__NEXT_DATA__` rather than its markup, so what these
+ * tests pin is the shape of that payload: willhaben changing a class name is harmless, willhaben
+ * renaming an attribute is not.
+ *
+ * Assertions are structural rather than literal, because the same file runs against the fixture
+ * (`pnpm test:offline`) and against the live portal (`pnpm test`), where every listing differs.
+ */
 const TEST_TIMEOUT = 120_000;
 
 describe('#willhaben provider testsuite()', () => {
-  provider.init(providerConfig.willhaben, [], []);
+  /** @type {any[]} */
+  let listings;
 
-  it(
-    'should test willhaben provider',
-    async () => {
-      const Fredy = await mockFredy();
-      const mockedJob = {
-        id: '',
-        notificationAdapter: null,
-        spatialFilter: null,
-        specFilter: null,
-      };
+  beforeAll(async () => {
+    const Fredy = await mockFredy();
+    const runConfig = provider.createConfig(providerConfig.willhaben, [], []);
+    const job = { id: 'willhaben', notificationAdapter: null, spatialFilter: null, specFilter: null };
 
-      return await new Promise((resolve, reject) => {
-        const fredy = new Fredy(provider.config, mockedJob, provider.metaInformation.id, similarityCache, undefined);
-        fredy.execute().then((listings) => {
-          if (listings == null || listings.length === 0) {
-            reject('Listings is empty!');
-            return;
-          }
+    const fredy = new Fredy(runConfig, job, provider.metaInformation.id, similarityCache, undefined);
+    listings = await fredy.execute();
+  }, TEST_TIMEOUT);
 
-          expect(listings).toBeInstanceOf(Array);
-          const notificationObj = get();
-          expect(notificationObj).toBeTypeOf('object');
-
-          // check if there is at least one valid notification
-          const hasValidNotification = notificationObj.payload.some((notify) => {
-            return (
-              typeof notify.id === 'string' &&
-              typeof notify.price === 'string' &&
-              notify.price.includes('€') &&
-              typeof notify.size === 'string' &&
-              notify.size.includes('m²') &&
-              typeof notify.title === 'string' &&
-              notify.title !== '' &&
-              typeof notify.link === 'string' &&
-              notify.link.includes('https://www.willhaben.at/iad/') &&
-              typeof notify.address === 'string'
-            );
-          });
-
-          expect(hasValidNotification).toBe(true);
-          resolve();
-        }, reject);
-      });
-    },
-    TEST_TIMEOUT,
-  );
-
-  describe('with provider_details enabled', () => {
-    it('should enrich a listing with the full detail-page description, gallery and attributes', async () => {
-      const enriched = await provider.config.fetchDetails({
-        id: 'test',
-        link: 'https://www.willhaben.at/iad/immobilien/d/mietwohnungen/wien/wien-1120-meidling/helle-2-zimmer-872068672/',
-        description: 'short teaser',
-        images: ['https://cache.willhaben.at/one.jpg'],
-      });
-
-      expect(enriched).toBeTruthy();
-      expect(enriched.description).toBeTypeOf('string');
-      // The detail page carries a much richer description than the list teaser.
-      expect(enriched.description.length).toBeGreaterThan('short teaser'.length);
-      // The detail page carries the full gallery (more than the single preview).
-      expect(Array.isArray(enriched.images)).toBe(true);
-      expect(enriched.images.length).toBeGreaterThan(1);
-      expect(enriched.images.every((url) => typeof url === 'string' && url.startsWith('http'))).toBe(true);
-    });
-
-    it('should extract structured attributes separately from the description', async () => {
-      const enriched = await provider.config.fetchDetails({
-        id: 'test',
-        link: 'https://www.willhaben.at/iad/immobilien/d/mietwohnungen/wien/wien-1120-meidling/helle-2-zimmer-872068672/',
-        description: 'short teaser',
-      });
-
-      expect(Array.isArray(enriched.attributes)).toBe(true);
-      const byLabel = Object.fromEntries(enriched.attributes.map((a) => [a.label, a.value]));
-      expect(byLabel['Heizung']).toBe('Etagenheizung');
-      expect(byLabel['Wohnfläche']).toBe('48 m²');
-      expect(byLabel['Kaution']).toBe('€ 3.536');
-      // Multi-value attributes list every value.
-      expect(byLabel['Ausstattung']).toContain('Keller');
-      expect(byLabel['Ausstattung']).toContain('Fahrstuhl');
-      // Structured facts must not leak into the free-text description.
-      expect(enriched.description).not.toContain('Heizung:');
-      expect(enriched.description).not.toContain('Kaution:');
-    });
+  it('finds listings', () => {
+    expect(listings).toBeInstanceOf(Array);
+    expect(listings.length).toBeGreaterThan(0);
   });
 
-  it('should populate coordinates from the payload (no external geocoding)', () => {
-    const normalized = provider.config.normalize({
-      id: '872068672',
-      title: 'helle 2 Zimmer Whg',
-      price: '884.58',
-      size: '48',
-      rooms: '2',
-      seoUrl: 'immobilien/d/mietwohnungen/wien/wien-1120-meidling/whg-872068672/',
-      address: 'Rauchgasse 36/8, 1120 Wien, 12. Bezirk, Meidling',
-      coordinates: '48.17821,16.33155',
-      description: 'schöne helle 2 Zimmer',
-      image: 'https://cache.willhaben.at/mmo/2/872/068/672_-580781789_hoved.jpg',
+  it('reads the headline figures as numbers', () => {
+    for (const listing of listings) {
+      // An advertiser may leave the price and the living area out altogether, and the provider
+      // reads a missing figure as unknown. So, as for the rooms below, the assertion is on the
+      // figure being sane when there is one.
+      if (listing.price != null) {
+        expect(typeof listing.price, `price of ${listing.id}`).toBe('number');
+        expect(listing.price, `price of ${listing.id}`).toBeGreaterThan(0);
+      }
+      if (listing.size != null) {
+        expect(listing.size, `size of ${listing.id}`).toBeGreaterThan(0);
+      }
+      // willhaben writes a room count of 0 for adverts whose advertiser left the field empty, and
+      // leaves the "Zimmer" teaser off its own cards for them. The provider reads that as unknown,
+      // so the assertion is on the figure being sane when there is one.
+      if (listing.rooms != null) {
+        expect(listing.rooms, `rooms of ${listing.id}`).toBeGreaterThan(0);
+        // A flat with more rooms than this is a decimal separator read the wrong way round, which
+        // is exactly how a "2.0" turns into twenty.
+        expect(listing.rooms, `rooms of ${listing.id}`).toBeLessThan(30);
+      }
+    }
+    // A run where nothing at all carries a figure is the parsing breaking, not the advertisers all
+    // going quiet on the same day.
+    expect(listings.some((listing) => listing.price != null)).toBe(true);
+    expect(listings.some((listing) => listing.size != null)).toBe(true);
+    expect(listings.some((listing) => listing.rooms != null)).toBe(true);
+  });
+
+  it('reads a figure the advertiser left out as unknown rather than as zero', () => {
+    const { normalize } = provider.createConfig(providerConfig.willhaben, []);
+    const listing = normalize({
+      id: '1',
+      title: 'Moderne Wohnungen',
+      link: 'https://www.willhaben.at/iad/immobilien/d/mietwohnungen/wien/1/',
+      postcode: '1210',
+      location: 'Wien, 21. Bezirk, Floridsdorf',
+      rooms: '0',
     });
 
-    expect(normalized.id).toBeTypeOf('string');
-    expect(normalized.link).toBe(
-      'https://www.willhaben.at/iad/immobilien/d/mietwohnungen/wien/wien-1120-meidling/whg-872068672/',
-    );
-    expect(normalized.price).toBe(885);
-    expect(normalized.size).toBe(48);
-    expect(normalized.rooms).toBe(2);
-    expect(normalized.latitude).toBeCloseTo(48.17821);
-    expect(normalized.longitude).toBeCloseTo(16.33155);
+    expect(listing.price).toBeNull();
+    expect(listing.size).toBeNull();
+    expect(listing.rooms).toBeNull();
+  });
+
+  /**
+   * A Neubauprojekt is a development's landing page that willhaben mixes into the result list. It
+   * has no living area, no room count and a price that belongs to its cheapest unit, and each of
+   * those units is in the same list as an advert of its own - so the project is noise with a link
+   * that leads to nothing rentable.
+   */
+  it('leaves the Neubauprojekt landing pages out', () => {
+    for (const listing of listings) {
+      expect(listing.link, `link of ${listing.id}`).not.toContain('/neubauprojekt/');
+    }
+  });
+
+  it('links to the exposé rather than to a relative path', () => {
+    for (const listing of listings) {
+      expect(listing.link, `link of ${listing.id}`).toMatch(/^https:\/\/www\.willhaben\.at\/iad\//);
+    }
+  });
+
+  it('points every image at the CDN exactly once', () => {
+    for (const listing of listings.filter((l) => l.image != null)) {
+      expect(listing.image, `image of ${listing.id}`).toMatch(/^https:\/\/cache\.willhaben\.at\/mmo\//);
+      expect(listing.image.match(/https?:\/\//g), `image of ${listing.id}`).toHaveLength(1);
+    }
+  });
+
+  /**
+   * willhaben used to write `MMO` relative to its CDN and now writes the whole URL (issue 568). The
+   * fixture still holds the old form and the live portal the new one, so both are pinned here.
+   */
+  it('reads MMO both as a path under the CDN and as a whole URL', () => {
+    const { normalize } = provider.createConfig(providerConfig.willhaben, []);
+    const expected = 'https://cache.willhaben.at/mmo/6/212/764/6836_102303313_hoved.jpg';
+
+    expect(normalize({ id: '1', image: '6/212/764/6836_102303313_hoved.jpg' }).image).toBe(expected);
+    expect(normalize({ id: '1', image: expected }).image).toBe(expected);
+    expect(normalize({ id: '1', image: undefined }).image).toBeNull();
+  });
+
+  /**
+   * The reason {@link provider} filters the address at all. willhaben writes Vienna's districts as
+   * "Wien, 03. Bezirk, Landstraße", and Nominatim answers that with nothing at all - the listing
+   * then has no coordinates, so no area filter and no travel time. Dropping the district segment is
+   * what makes the rest resolve.
+   */
+  it('leaves no Vienna district number in the address', () => {
+    for (const listing of listings) {
+      expect(listing.address, `address of ${listing.id}`).toBeTruthy();
+      expect(listing.address, `address of ${listing.id}`).not.toMatch(/\d+\.\s*Bezirk/i);
+    }
+  });
+
+  it('takes street and position from the advert', () => {
+    const { normalize } = provider.createConfig(providerConfig.willhaben, []);
+    const raw = { id: '1', postcode: '1120', location: 'Wien, 12. Bezirk, Meidling' };
+    expect(normalize({ ...raw, street: 'Rauchgasse 36/8', coordinates: '48.1812,16.3285' })).toMatchObject({
+      address: 'Rauchgasse 36/8, 1120 Wien, Meidling',
+      latitude: 48.1812,
+      longitude: 16.3285,
+    });
+    const without = normalize(raw);
+    expect(without.address).toBe('1120 Wien, Meidling');
+    expect(without).not.toHaveProperty('latitude');
+    expect(listings.some((listing) => listing.latitude != null)).toBe(true);
+  });
+
+  it('reads the full text, every picture and the facts off the detail page', async () => {
+    const { fetchDetails } = provider.createConfig(providerConfig.willhaben, []);
+    const [listing] = listings;
+    const detailed = await fetchDetails(listing);
+    expect(detailed.id).toBe(listing.id);
+    expect(detailed.description.length).toBeGreaterThan(0);
+    expect(detailed.description).not.toMatch(/<\w+/);
+    expect(detailed.images.length).toBeGreaterThan(0);
+    for (const { label, value } of detailed.attributes) {
+      expect(label).toBeTruthy();
+      expect(value).toBeTruthy();
+    }
+    expect(detailed.attributes.length).toBeGreaterThan(0);
+  });
+
+  it('declares Austria, which is what sends the geocoder there', () => {
+    expect(provider.metaInformation.countries).toEqual(['at']);
   });
 });

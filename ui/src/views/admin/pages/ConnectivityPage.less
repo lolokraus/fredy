@@ -1,0 +1,23 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+.connectivityPage {
+  /* What the rows below are, said once. A caption inside the section rather than a group title:
+     a chapter heading here would be a third level of heading in a section that has one. */
+  &__sourcesTitle {
+    margin-bottom: @space-1;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  /* The lookup budget hangs off the same sources and needs no heading of its own - a hairline says
+     "something else starts here" without opening another level of text. */
+  &__budget {
+    margin-top: @space-3;
+    border-top: 1px solid @color-border;
+  }
+}

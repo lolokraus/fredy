@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/* The price per square metre and how it compares with the area. Words, not chips: the figure
+   muted, the comparison green when it is cheaper, red when it is dearer, muted when it is in line. */
+.pricePerSqmBadge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: @space-2;
+  font-size: @text-sm;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: baseline;
+
+  &__value {
+    color: @color-muted;
+  }
+
+  &__deviation {
+    font-weight: @weight-medium;
+
+    &--below {
+      color: @color-success;
+    }
+
+    &--above {
+      color: @color-error;
+    }
+
+    &--inline {
+      color: @color-muted;
+    }
+  }
+
+  /* What the rents nearby would make of a purchase. The same weight as the comparison, in the text
+     colour: it is a figure to rank by, not a verdict. */
+  &__yield {
+    color: @color-text;
+    font-weight: @weight-medium;
+  }
+
+  /* Misses what its job asked of the market. Struck through rather than recoloured, because green
+     and red are already taken by the comparison itself. */
+  &--missed &__value,
+  &--missed &__yield {
+    text-decoration: line-through;
+  }
+}

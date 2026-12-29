@@ -1,0 +1,67 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../tokens.less';
+
+.addressEditor {
+  display: flex;
+  flex-direction: column;
+  gap: @space-4;
+  width: 380px;
+  max-width: 84vw;
+  padding: @space-2;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: @space-2;
+  }
+
+  &__title {
+    margin: 0 !important;
+    font-size: @text-md !important;
+    font-weight: @weight-strong !important;
+  }
+
+  &__hint {
+    margin: 0 !important;
+    line-height: 1.5;
+  }
+
+  // Not found: a faint tint of the warning colour with an edge of it, the way the page draws every
+  // notice that is a box of its own.
+  &__notFound {
+    display: flex;
+    flex-direction: column;
+    gap: @space-2;
+    padding: @space-3;
+    border: 1px solid rgb(@color-warning-rgb / 40%);
+    border-radius: @radius-card;
+    background: rgb(@color-warning-rgb / 8%);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: @space-3;
+    padding-top: @space-3;
+    border-top: 1px solid @color-border;
+  }
+
+  &__buttons {
+    display: flex;
+    align-items: center;
+    gap: @space-2;
+    margin-left: auto;
+  }
+
+  /* The address is a link; the pencil sits next to it, round and muted like every icon control,
+     and should not push the line around. */
+  &__trigger.semi-button {
+    flex: none;
+    border-radius: @radius-pill;
+  }
+}

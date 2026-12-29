@@ -1,0 +1,104 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/* Copy the application, open the ad, the menu. Opening and the menu are round icons, muted until
+   pointed at, because the listing is the content and these are tools for it. On a card the
+   application is a button with its name across the card's own row, outlined rather than filled:
+   twenty filled buttons in a grid are no longer a button that stands out but a wallpaper. */
+.listingActions {
+  display: flex;
+  align-items: center;
+  gap: @space-1;
+
+  &--row {
+    justify-content: flex-end;
+  }
+
+  &--card {
+    flex: 1 1 100%;
+    gap: @space-2;
+  }
+
+  &__apply {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: @space-2;
+    min-width: 0;
+    height: @control-sm;
+    padding: 0 @space-3;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-pill;
+    background: transparent;
+    color: @color-text;
+    font-family: inherit;
+    font-size: @text-sm;
+    font-weight: @weight-medium;
+    cursor: pointer;
+    transition:
+      background @transition-fast,
+      border-color @transition-fast;
+
+    svg {
+      flex: none;
+      font-size: 15px;
+    }
+
+    &:hover {
+      background: @color-fill-1;
+      border-color: @color-muted;
+    }
+  }
+
+  &__applyLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: @control-sm;
+    height: @control-sm;
+    padding: 0;
+    border: none;
+    border-radius: @radius-pill;
+    background: transparent;
+    color: @color-muted;
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      background @transition-fast,
+      color @transition-fast;
+
+    &:hover {
+      background: @color-fill-1;
+      color: @color-text;
+    }
+  }
+}
+
+/* Semi renders the menu in a portal at the end of the body, so it is styled here rather than as a
+   descendant of the group. The className lands on the same node as `semi-dropdown-wrapper`. */
+.listingActions__menuPopup {
+  &.semi-dropdown-wrapper {
+    background: @color-elevated;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-card;
+  }
+
+  /* The menu is the one place these actions are written out rather than drawn as icons, so a long
+     one stays on one line and the menu grows with it. */
+  .semi-dropdown-item {
+    max-width: none;
+    white-space: nowrap;
+  }
+}

@@ -1,105 +1,165 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
 @import '../../tokens.less';
 
+@job-row: 52px;
+@job-dot: 8px;
+@job-chip-h: 20px;
+/* The last column holds three round icon buttons - run, edit and the menu - so it no longer has to
+   fit the longest translation of "Run". */
+@job-columns: 16px minmax(0, 1fr) 92px 78px 78px 116px 44px 112px;
+
+/* Hairline rows, the way every table in the app is drawn now: no zebra, no filled header, no
+   capitals. */
 .jobsTable {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+
+  /* The table had no header at all: 3035, 7 and 1 stood side by side with 12px icons and no
+     words, while the grid spelled all three out. The denser view, the one you use to compare
+     several jobs, explained less than the roomy one. */
+  &__head {
+    display: grid;
+    grid-template-columns: @job-columns;
+    gap: @space-3;
+    align-items: center;
+    padding: 0 @space-3 @space-2;
+    border-bottom: 1px solid @color-border;
+  }
+
+  &__headCell {
+    font-size: @text-xs;
+    font-weight: @weight-medium;
+    color: @color-muted;
+
+    &--number {
+      text-align: right;
+    }
+  }
 
   &__row {
     display: grid;
-    grid-template-columns: 24px 1fr 80px 80px 80px auto auto;
-    align-items: center;
+    grid-template-columns: @job-columns;
     gap: @space-3;
-    padding: 8px 12px;
-    background: @color-elevated;
-    border: 1px solid @color-border;
-    border-radius: @radius-chip;
+    align-items: center;
+    height: @job-row;
+    padding: 0 @space-3;
+    border-bottom: 1px solid @color-border;
     transition: background @transition-fast;
 
     &:hover {
-      background: #252525;
+      background: @color-fill-subtle;
     }
 
-    &--inactive {
-      opacity: 0.6;
-    }
-
+    /* A ring rather than a dot, the dashboard's paused state, so the column of dots stays a column. */
     &__dot {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      box-sizing: border-box;
+      width: @job-dot;
+      height: @job-dot;
+      border-radius: @radius-pill;
+      border: 1.5px solid @color-faint;
 
-      &__indicator {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        background-color: rgba(251, 113, 133, 0.7);
-
-        &--active {
-          background-color: rgba(52, 211, 153, 0.8);
-        }
+      &--active {
+        border-color: @color-success;
+        background: @color-success;
       }
     }
 
+    /* A row of its own inside the cell, so only the name gives way. With the ellipsis on the whole
+       cell, the running pill and the shared warning after the name were the first things cut. */
     &__name {
-      font-weight: 600;
-      font-size: @text-sm;
+      display: flex;
+      align-items: center;
+      gap: @space-2;
+      min-width: 0;
+      font-size: @text-base;
+      font-weight: @weight-medium;
       color: @color-text;
+
+      > * {
+        flex: none;
+      }
+    }
+
+    &__nameText {
+      flex: 1 1 auto;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    /* Right aligned under their headings, in the UI face like every other figure in the app. */
     &__stat {
+      text-align: right;
+      font-size: @text-base;
+      color: @color-text;
+    }
+
+    &__lastRun {
       font-size: @text-sm;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      color: @color-muted;
+    }
+  }
 
-      &--blue {
-        color: @color-blue-text;
-      }
+  /* A paused job is quieter in its words, not faded as a whole: at 0.6 opacity the switch that
+     turns it back on was faded too. */
+  &__row--inactive &__row__name,
+  &__row--inactive &__row__stat {
+    color: @color-muted;
+  }
 
-      &--orange {
-        color: @color-orange-text;
-      }
+  /* The card's status pill: a light tint and an edge of the status colour, the words in the text
+     colour. */
+  &__running {
+    display: inline-flex;
+    align-items: center;
+    height: @job-chip-h;
+    padding: 0 @space-2;
+    border: 1px solid rgb(@color-success-rgb / 40%);
+    border-radius: @radius-pill;
+    background: rgb(@color-success-rgb / 12%);
+    color: @color-text;
+    font-size: @text-xs;
+    font-weight: @weight-medium;
+  }
 
-      &--purple {
-        color: @color-purple-text;
-      }
+  &__shared {
+    display: inline-flex;
+    color: @color-warning;
+    font-size: @text-md;
+    cursor: help;
+  }
+
+  /* The header hides exactly the columns the rows hide, or the two stop lining up. */
+  @media (max-width: 900px) {
+    &__head,
+    &__row {
+      grid-template-columns: 16px minmax(0, 1fr) 92px 116px 44px 112px;
     }
 
-    &__badges {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
+    &__headCell--providers,
+    &__headCell--channels,
+    &__row__stat--providers,
+    &__row__stat--channels {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    &__head,
+    &__row {
+      grid-template-columns: 16px minmax(0, 1fr) 44px 112px;
     }
 
-    &__actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    @media (max-width: 900px) {
-      grid-template-columns: 24px 1fr 80px auto auto;
-
-      .jobsTable__row__stat--orange,
-      .jobsTable__row__stat--purple {
-        display: none;
-      }
-    }
-
-    @media (max-width: 560px) {
-      grid-template-columns: 24px 1fr auto auto;
-
-      .jobsTable__row__stat--blue {
-        display: none;
-      }
+    &__headCell--listings,
+    &__headCell--lastRun,
+    &__row__stat--listings,
+    &__row__lastRun {
+      display: none;
     }
   }
 }
