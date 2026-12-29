@@ -343,6 +343,7 @@
   "listings.toastBulkDeleted": "{{count}} ilan başarıyla kaldırıldı",
   "listings.toastBulkDeleteError": "İlanlar silinirken hata oluştu",
   "listings.cardInactive": "Pasif",
+  "listings.rentedOut": "Kiracılı",
   "listings.tooltipAddToWatchlist": "Takip Listesine Ekle",
   "listings.tooltipRemoveFromWatchlist": "Takip Listesinden Kaldır",
   "listings.tooltipOriginalListing": "Orijinal İlan",

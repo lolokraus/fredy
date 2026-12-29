@@ -3,7 +3,8 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { expect } from 'vitest';
+import { readFile } from 'fs/promises';
+import { expect, vi } from 'vitest';
 import * as similarityCache from '../../lib/services/similarity-check/similarityCache.js';
 import { mockFredy, providerConfig } from '../utils.js';
 import { get } from '../mocks/mockNotification.js';
@@ -100,5 +101,23 @@ describe('#immoscoutAt provider testsuite()', () => {
       },
       TEST_TIMEOUT,
     );
+  });
+
+  it('reads facts and position off the exposé, and lets the blacklist name a fact', async () => {
+    const body = JSON.parse(
+      await readFile(new URL('../testFixtures/immoscoutAt_detail.json', import.meta.url), 'utf-8'),
+    );
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => body }));
+    try {
+      const { fetchDetails, filter } = provider.createConfig(providerConfig.immoscoutAt, ['"Etage: 3"']);
+      const listing = await fetchDetails({ title: 'Flat', link: 'https://www.immobilienscout24.de/expose/1' });
+      expect(listing).toMatchObject({ latitude: 48.21071, longitude: 16.37302 });
+      expect(listing.attributes).toContainEqual({ label: 'Etage', value: '3' });
+      expect(listing.attributes).toContainEqual({ label: 'Personenaufzug', value: 'Ja' });
+      expect(listing.attributes.map((fact) => fact.label)).not.toContain('Baujahr');
+      expect(filter(listing)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

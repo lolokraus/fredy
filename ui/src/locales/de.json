@@ -343,6 +343,7 @@
   "listings.toastBulkDeleted": "{{count}} Inserate erfolgreich entfernt",
   "listings.toastBulkDeleteError": "Fehler beim Löschen der Inserate",
   "listings.cardInactive": "Inaktiv",
+  "listings.rentedOut": "Vermietet",
   "listings.cardDocumentsOne": "1 angehängtes Dokument",
   "listings.cardDocuments": "{{count}} angehängte Dokumente",
   "listings.tooltipAddToWatchlist": "Zur Watchlist hinzufügen",

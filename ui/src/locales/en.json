@@ -343,6 +343,7 @@
   "listings.toastBulkDeleted": "{{count}} listings successfully removed",
   "listings.toastBulkDeleteError": "Error deleting the listings",
   "listings.cardInactive": "Inactive",
+  "listings.rentedOut": "Rented out",
   "listings.cardDocumentsOne": "1 attached document",
   "listings.cardDocuments": "{{count}} attached documents",
   "listings.tooltipAddToWatchlist": "Add to Watchlist",

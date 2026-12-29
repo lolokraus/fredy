@@ -17,6 +17,7 @@ import AffordabilityChip from '../../listings/AffordabilityChip.jsx';
 import { rentIncludesCharges } from '../../../services/finance/rentBasis.js';
 import PriceChangeBadge from '../../listings/PriceChangeBadge.jsx';
 import PricePerSqmBadge from '../../listings/PricePerSqmBadge.jsx';
+import RentedOutBadge from '../../listings/RentedOutBadge.jsx';
 import ScamBadge from '../../listings/ScamBadge.jsx';
 import WatchToggle from '../../listings/WatchToggle.jsx';
 import ListingActions from '../../listings/ListingActions.jsx';
@@ -132,6 +133,7 @@ const ListingsGrid = ({
                     previousPrice={item.previous_price}
                     changedAt={item.price_changed_at}
                   />
+                  <RentedOutBadge listing={item} />
                   {item.size != null && (
                     <span className="listingsGrid__card__size">{formatDecimal(item.size, locale)} m²</span>
                   )}

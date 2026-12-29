@@ -343,6 +343,7 @@
   "listings.toastBulkDeleted": "{{count}} annunci eliminati",
   "listings.toastBulkDeleteError": "Errore durante l'eliminazione degli annunci",
   "listings.cardInactive": "Inattivo",
+  "listings.rentedOut": "Affittato",
   "listings.cardDocumentsOne": "1 documento allegato",
   "listings.cardDocuments": "{{count}} documenti allegati",
   "listings.tooltipAddToWatchlist": "Aggiungi ai preferiti",

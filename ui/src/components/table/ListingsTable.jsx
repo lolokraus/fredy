@@ -14,6 +14,7 @@ import AffordabilityChip from '../listings/AffordabilityChip.jsx';
 import { rentIncludesCharges } from '../../services/finance/rentBasis.js';
 import PriceChangeBadge from '../listings/PriceChangeBadge.jsx';
 import PricePerSqmBadge from '../listings/PricePerSqmBadge.jsx';
+import RentedOutBadge from '../listings/RentedOutBadge.jsx';
 import ScamBadge from '../listings/ScamBadge.jsx';
 import WatchToggle from '../listings/WatchToggle.jsx';
 import ListingActions from '../listings/ListingActions.jsx';
@@ -100,6 +101,7 @@ const ListingsTable = ({
                   {formatListingPrice(item.price, locale, item.currency)}
                 </span>
                 <span className="listingsTable__row__perSqm">
+                  <RentedOutBadge listing={item} />
                   <PricePerSqmBadge listing={item} />
                   <AffordabilityChip
                     verdict={item.affordabilityVerdict}

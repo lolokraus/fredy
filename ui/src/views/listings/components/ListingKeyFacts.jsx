@@ -7,6 +7,7 @@ import { Tooltip } from '@douyinfe/semi-ui-19';
 import { IconHelpCircle } from '@douyinfe/semi-icons';
 
 import { describeBenchmark } from '../../../components/listings/PricePerSqmBadge.jsx';
+import RentedOutBadge from '../../../components/listings/RentedOutBadge.jsx';
 import PriceHistoryChart from './PriceHistoryChart.jsx';
 import { buildObjectFacts } from '../listingFacts.js';
 import { formatDeviation } from '../../../services/listings/marketBenchmark.js';
@@ -88,6 +89,7 @@ export default function ListingKeyFacts({ listing, priceHistory, financeThreshol
         <span className="listing-keyfacts__amount">{price.amount}</span>
         {price.currency && <span className="listing-keyfacts__currency">{price.currency}</span>}
         {price.reference && <span className="listing-keyfacts__reference">{price.reference}</span>}
+        <RentedOutBadge listing={listing} />
       </div>
 
       {(benchmark?.verdict != null || affordability) && (

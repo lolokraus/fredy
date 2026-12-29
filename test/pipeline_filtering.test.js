@@ -341,6 +341,8 @@ describe('Blacklist is re-applied after detail enrichment', () => {
     // Should resolve to undefined (NoNewListingsWarning is caught in _handleError).
     const result = await fredy.execute();
     expect(result).toBeUndefined();
+    // Kept as a hidden row, so the next run does not load its detail page again.
+    expect(mockStore.deletedIds).toContain('only');
   });
 
   it('does NOT re-filter when blacklist_filter_on_provider_details is disabled', async () => {

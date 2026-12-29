@@ -135,6 +135,24 @@ describe('#willhaben provider testsuite()', () => {
     }
   });
 
+  it('lets the blacklist name a fact without touching an advert that only mentions it', () => {
+    const { normalize, filter } = provider.createConfig(providerConfig.willhaben, ['"Stock: 0"', 'Zimmer/WG']);
+    const flat = (floor, type, description = '') =>
+      normalize({
+        id: '1',
+        title: 'Flat',
+        description,
+        attributes: [
+          { label: 'Objekttyp', value: type },
+          { label: 'Stock', value: floor },
+        ],
+      });
+    expect(filter(flat('0', 'Wohnung'))).toBe(false);
+    expect(filter(flat('3', 'Zimmer/WG'))).toBe(false);
+    expect(filter(flat('3', 'Wohnung', 'Geschäfte im Erdgeschoß, Stock 0'))).toBe(true);
+    expect(listings.some((listing) => listing.attributes.length > 0)).toBe(true);
+  });
+
   it('takes street and position from the advert', () => {
     const { normalize } = provider.createConfig(providerConfig.willhaben, []);
     const raw = { id: '1', postcode: '1120', location: 'Wien, 12. Bezirk, Meidling' };

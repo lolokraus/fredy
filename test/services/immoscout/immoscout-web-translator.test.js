@@ -433,6 +433,11 @@ describe('#immoscout-at URL conversion', () => {
     );
   });
 
+  it('should pass a word search on', () => {
+    const url = 'https://www.immobilienscout24.at/regional/oesterreich/haus-kaufen?fulltext=Alleinlage%7CAlmh%C3%BCtte';
+    expect(atParamsOf(url).get('fulltext')).toBe('Alleinlage|Almhütte');
+  });
+
   it('should search the whole country for the site country-wide path', () => {
     expect(atParamsOf('https://www.immobilienscout24.at/regional/oesterreich/haus-kaufen').get('geocodes')).toBe('/at');
   });
