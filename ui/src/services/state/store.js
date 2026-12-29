@@ -764,6 +764,20 @@ export const useFredyState = create(
               throw Exception;
             }
           },
+          async setHiddenDetailSections(hidden_detail_sections) {
+            try {
+              await xhrPost('/api/user/settings/hidden-detail-sections', { hidden_detail_sections });
+              set((state) => ({
+                userSettings: {
+                  ...state.userSettings,
+                  settings: { ...state.userSettings.settings, hidden_detail_sections },
+                },
+              }));
+            } catch (Exception) {
+              console.error('Error while trying to update the hidden detail sections setting. Error:', Exception);
+              throw Exception;
+            }
+          },
           async setBlacklistFilterOnProviderDetails(enabled) {
             try {
               await xhrPost('/api/user/settings/blacklist-filter-on-details', {

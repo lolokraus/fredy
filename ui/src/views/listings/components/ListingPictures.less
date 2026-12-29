@@ -8,6 +8,38 @@
 /* The large picture keeps its `listing-detail__image` styles in ListingDetail.less; only what the
    gallery adds around it lives here. */
 .listingPictures {
+  /* Sideways movement is a swipe through the pictures, up and down still scrolls the page. */
+  &__frame {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  &__step {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: @control-md;
+    height: @control-md;
+    padding: 0;
+    border: 0;
+    border-radius: @radius-pill;
+    cursor: pointer;
+    font-size: @text-md;
+    color: @color-map-panel-strong;
+    background: @color-map-panel;
+    transform: translateY(-50%);
+
+    &--previous {
+      left: @space-3;
+    }
+
+    &--next {
+      right: @space-3;
+    }
+  }
+
   /* Sits on a photograph, like the expand button opposite it, so it takes the same floating
      surface the map's panels and the grid's age pill use. */
   &__count {
@@ -106,4 +138,15 @@
 
 .listingPictures__placeholder.listingPhoto--empty {
   font-size: 48px;
+}
+
+/* The full-screen viewer, where the browser would otherwise take a swipe back for its own gesture and
+   leave the page. */
+.semi-image-preview {
+  touch-action: pinch-zoom;
+  overscroll-behavior: contain;
+
+  * {
+    touch-action: inherit;
+  }
 }

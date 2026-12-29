@@ -17,6 +17,7 @@ import AffordabilityChip from '../../listings/AffordabilityChip.jsx';
 import { rentIncludesCharges } from '../../../services/finance/rentBasis.js';
 import PriceChangeBadge from '../../listings/PriceChangeBadge.jsx';
 import PricePerSqmBadge from '../../listings/PricePerSqmBadge.jsx';
+import JobTag from '../../listings/JobTag.jsx';
 import RentedOutBadge from '../../listings/RentedOutBadge.jsx';
 import ScamBadge from '../../listings/ScamBadge.jsx';
 import WatchToggle from '../../listings/WatchToggle.jsx';
@@ -110,6 +111,7 @@ const ListingsGrid = ({
             </div>
 
             <div className="listingsGrid__card__body">
+              <JobTag listing={item} />
               {(item.price || item.size != null) && (
                 <div className="listingsGrid__card__price">
                   {item.price && (

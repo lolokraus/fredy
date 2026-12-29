@@ -15,8 +15,14 @@ import { useActions, useSelector, useIsLoading } from '../../../services/state/s
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
 import './ListingDetailsPage.less';
 
+/** The sections that can be hidden, with the label of each. */
+const SECTIONS = [
+  { id: 'finance', labelKey: 'settings.detailSectionFinance' },
+  { id: 'transit', labelKey: 'transit.nearbyTitle' },
+];
+
 /**
- * Which portals get their detail pages fetched, and whether the blacklist is applied to what comes
+ * What the listing page shows, which portals get their detail pages fetched, and whether the blacklist is applied to what comes
  * back.
  *
  * Both used to write the moment they were touched, on a page where two other controls waited for a
@@ -31,21 +37,25 @@ export default function ListingDetailsPage() {
 
   const providerDetails = useSelector((state) => state.userSettings.settings.provider_details);
   const blacklistFilter = useSelector((state) => state.userSettings.settings.blacklist_filter_on_provider_details);
+  const storedHidden = useSelector((state) => state.userSettings.settings.hidden_detail_sections);
   const allProviders = useSelector((state) => state.provider);
   const savingProviders = useIsLoading(actions.userSettings.setProviderDetails);
   const savingFilter = useIsLoading(actions.userSettings.setBlacklistFilterOnProviderDetails);
+  const savingSections = useIsLoading(actions.userSettings.setHiddenDetailSections);
 
   const [selected, setSelected] = useState([]);
   const [filterEnabled, setFilterEnabled] = useState(false);
+  const [hidden, setHidden] = useState([]);
 
   /**
-   * Put both controls back on what is stored.
+   * Put all controls back on what is stored.
    *
    * @returns {void}
    */
   const discard = () => {
     setSelected(Array.isArray(providerDetails) ? providerDetails : []);
     setFilterEnabled(blacklistFilter === true);
+    setHidden(storedHidden ?? []);
   };
 
   useEffect(() => {
@@ -56,9 +66,14 @@ export default function ListingDetailsPage() {
     setFilterEnabled(blacklistFilter === true);
   }, [blacklistFilter]);
 
+  useEffect(() => {
+    setHidden(storedHidden ?? []);
+  }, [storedHidden]);
+
   const stored = Array.isArray(providerDetails) ? providerDetails : [];
   const dirty =
     filterEnabled !== (blacklistFilter === true) ||
+    SECTIONS.some(({ id }) => hidden.includes(id) !== (storedHidden ?? []).includes(id)) ||
     selected.length !== stored.length ||
     selected.some((id) => !stored.includes(id));
 
@@ -68,6 +83,7 @@ export default function ListingDetailsPage() {
     try {
       await actions.userSettings.setProviderDetails(selected);
       await actions.userSettings.setBlacklistFilterOnProviderDetails(filterEnabled);
+      await actions.userSettings.setHiddenDetailSections(hidden);
       Toast.success(t('settings.userSettingsSaved'));
     } catch (error) {
       Toast.error(errorMessage(error, t('settings.userSettingsSaveError')));
@@ -78,6 +94,18 @@ export default function ListingDetailsPage() {
 
   return (
     <div className="settingsShell__page">
+      <SegmentPart name={t('settings.detailSections')} helpText={t('settings.detailSectionsHelp')}>
+        {SECTIONS.map(({ id, labelKey }) => (
+          <Checkbox
+            key={id}
+            checked={!hidden.includes(id)}
+            onChange={(e) => setHidden(e.target.checked ? hidden.filter((section) => section !== id) : [...hidden, id])}
+          >
+            {t(labelKey)}
+          </Checkbox>
+        ))}
+      </SegmentPart>
+
       <SegmentPart
         name={t('settings.providerDetails')}
         helpText={
@@ -124,7 +152,12 @@ export default function ListingDetailsPage() {
         </div>
       </SegmentPart>
 
-      <SettingsSaveBar dirty={dirty} saving={savingProviders || savingFilter} onSave={handleSave} onDiscard={discard} />
+      <SettingsSaveBar
+        dirty={dirty}
+        saving={savingProviders || savingFilter || savingSections}
+        onSave={handleSave}
+        onDiscard={discard}
+      />
     </div>
   );
 }

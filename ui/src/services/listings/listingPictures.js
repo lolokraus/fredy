@@ -75,6 +75,27 @@ export function pictureIndexForKey(event, index, total) {
   return (index + step + total) % total;
 }
 
+/** Shortest sideways movement that counts as a swipe, in pixels. */
+const SWIPE_DISTANCE = 40;
+
+/**
+ * The picture a swipe moves the gallery to: a finger moving left brings the next one, wrapping around
+ * at both ends. Null for a tap, for a movement that is more vertical than sideways, which is the page
+ * being scrolled, and for a gallery with nothing to step to.
+ *
+ * @param {{x: number, y: number}|null} from Where the finger was put down.
+ * @param {{x: number, y: number}} to Where it was lifted.
+ * @param {number} index The picture shown now.
+ * @param {number} total How many pictures the gallery has.
+ * @returns {number|null}
+ */
+export function pictureIndexForSwipe(from, to, index, total) {
+  if (from == null || total < 2) return null;
+  const sideways = to.x - from.x;
+  if (Math.abs(sideways) < SWIPE_DISTANCE || Math.abs(sideways) <= Math.abs(to.y - from.y)) return null;
+  return (index + (sideways < 0 ? 1 : -1) + total) % total;
+}
+
 // A dialog can leave focus on the page body. Otherwise, outside the full-screen viewer,
 // focused controls such as the map, tabs and inputs keep their own arrow keys.
 export function galleryOwnsArrowKeys({ viewerOpen, dialogOpen, pageFocused, galleryFocused }) {

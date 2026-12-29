@@ -12,6 +12,7 @@ import {
   galleryPictures,
   listingPictureSrc,
   pictureIndexForKey,
+  pictureIndexForSwipe,
 } from '../../ui/src/services/listings/listingPictures.js';
 
 describe('listingPictureSrc', () => {
@@ -128,5 +129,22 @@ describe('pictureIndexForKey', () => {
   it('has nowhere to go with a single picture', () => {
     expect(pictureIndexForKey(key('ArrowRight'), 0, 1)).toBeNull();
     expect(pictureIndexForKey(key('ArrowLeft'), 0, 0)).toBeNull();
+  });
+});
+
+describe('pictureIndexForSwipe', () => {
+  const at = (x, y = 0) => ({ x, y });
+
+  it('goes on with a finger to the left and back with one to the right, around both ends', () => {
+    expect(pictureIndexForSwipe(at(200), at(100), 0, 3)).toBe(1);
+    expect(pictureIndexForSwipe(at(100), at(200), 0, 3)).toBe(2);
+    expect(pictureIndexForSwipe(at(200), at(100), 2, 3)).toBe(0);
+  });
+
+  it('ignores taps, scrolling the page, two fingers and a single picture', () => {
+    expect(pictureIndexForSwipe(at(100), at(120), 0, 3)).toBeNull();
+    expect(pictureIndexForSwipe(at(100, 0), at(160, 200), 0, 3)).toBeNull();
+    expect(pictureIndexForSwipe(null, at(0), 0, 3)).toBeNull();
+    expect(pictureIndexForSwipe(at(200), at(100), 0, 1)).toBeNull();
   });
 });

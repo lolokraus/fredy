@@ -105,6 +105,7 @@ export default function ListingDetail() {
   const connectivityEnabled = useSelector((state) => state.generalSettings.settings?.connectivityEnabled === true);
   const pois = useSelector((state) => state.tracking.pois);
   const savedAddresses = useMemo(() => getAddresses(userSettings), [userSettings]);
+  const hiddenSections = userSettings?.hidden_detail_sections ?? [];
   const listingDeletionPref = userSettings?.listing_deletion_preference;
   const defaultDeleteType = listingDeletionPref?.hardDelete ? 'hard' : 'soft';
   // The listing does name a provider, but the pin can be dragged anywhere the user's own searches
@@ -627,37 +628,41 @@ export default function ListingDetail() {
             <ListingOrigin listing={listing} />
           </div>
 
-          <div className="listing-detail__sec--finance">
-            <ListingFinanceCard listing={listing} />
+          {!hiddenSections.includes('finance') && (
+            <div className="listing-detail__sec--finance">
+              <ListingFinanceCard listing={listing} />
 
-            {/* Without the matching half of the profile there is nothing to compute, so offer the
+              {/* Without the matching half of the profile there is nothing to compute, so offer the
                 way to create it instead of hiding the feature completely. */}
-            {financeIncomplete && (
-              <section className="listing-card listing-detail__finance-hint">
-                <Space align="center" wrap>
-                  <IconEuro className="listing-detail__finance-hint-icon" />
-                  <Text type="secondary">
-                    {t(isRental ? 'listing.detail.rentSetupHint' : 'listing.detail.financeSetupHint')}
-                  </Text>
-                  <Button
-                    theme="borderless"
-                    size="small"
-                    onClick={() =>
-                      navigate(
-                        isRental ? '/finance' : `/finance?dealType=buy&price=${listing.price}&listingId=${listing.id}`,
-                      )
-                    }
-                  >
-                    {t(isRental ? 'listing.detail.rentSetup' : 'listing.detail.financeCalculate')}
-                  </Button>
-                </Space>
-              </section>
-            )}
-          </div>
+              {financeIncomplete && (
+                <section className="listing-card listing-detail__finance-hint">
+                  <Space align="center" wrap>
+                    <IconEuro className="listing-detail__finance-hint-icon" />
+                    <Text type="secondary">
+                      {t(isRental ? 'listing.detail.rentSetupHint' : 'listing.detail.financeSetupHint')}
+                    </Text>
+                    <Button
+                      theme="borderless"
+                      size="small"
+                      onClick={() =>
+                        navigate(
+                          isRental
+                            ? '/finance'
+                            : `/finance?dealType=buy&price=${listing.price}&listingId=${listing.id}`,
+                        )
+                      }
+                    >
+                      {t(isRental ? 'listing.detail.rentSetup' : 'listing.detail.financeCalculate')}
+                    </Button>
+                  </Space>
+                </section>
+              )}
+            </div>
+          )}
 
           {/* A narrow list of departures, which is why it belongs beside the map rather than under
               it: given the main column's width it would squeeze the map into half of it. */}
-          {hasGeo && (
+          {hasGeo && !hiddenSections.includes('transit') && (
             <div className="listing-detail__sec--transit">
               <PhoneCollapse enabled={phone} title={t('transit.nearbyTitle')}>
                 <section className="listing-card">

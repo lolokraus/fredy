@@ -5,13 +5,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, ImagePreview, Typography } from '@douyinfe/semi-ui-19';
-import { IconMaximize } from '@douyinfe/semi-icons';
+import { IconChevronLeft, IconChevronRight, IconMaximize } from '@douyinfe/semi-icons';
 
 import ListingPhoto from '../../../components/listings/ListingPhoto.jsx';
 import {
   galleryPictures,
   galleryOwnsArrowKeys,
   pictureIndexForKey,
+  pictureIndexForSwipe,
 } from '../../../services/listings/listingPictures.js';
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
 
@@ -39,6 +40,7 @@ export default function ListingPictures({ listing }) {
   const [viewerOpen, setViewerOpen] = useState(false);
   const gallery = useRef(null);
   const strip = useRef(null);
+  const touchStart = useRef(null);
 
   // Another listing opens on its own first picture, not on whichever index the last one was left at.
   useEffect(() => {
@@ -80,12 +82,50 @@ export default function ListingPictures({ listing }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [viewerOpen, active, pictures.length]);
 
+  const onTouchStart = (event) => {
+    const [touch] = event.touches;
+    // Two fingers zoom, they never swipe.
+    touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+
+  const onTouchEnd = (event) => {
+    const [touch] = event.changedTouches;
+    const end = { x: touch.clientX, y: touch.clientY };
+    const next = pictureIndexForSwipe(touchStart.current, end, active, pictures.length);
+    touchStart.current = null;
+    if (next != null) setActive(next);
+  };
+
+  // The full-screen viewer is Semi's own and lives outside this component, hence the window.
+  useEffect(() => {
+    if (!viewerOpen) return undefined;
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd);
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [viewerOpen, active, pictures.length]);
+
+  // The neighbours are loaded ahead, so that a swipe does not end on an empty frame.
+  useEffect(() => {
+    for (const step of [1, -1]) {
+      const neighbour = pictures[(active + step + pictures.length) % pictures.length];
+      if (neighbour) new window.Image().src = neighbour.src;
+    }
+  }, [active, pictures]);
+
   const current = pictures[active] ?? pictures[0] ?? null;
   const showStrip = pictures.length > 1;
+  const step = (by) => setActive((active + by + pictures.length) % pictures.length);
 
   return (
     <section ref={gallery} className="listing-detail__media listing-detail__sec--media">
-      <div className={`listing-detail__image${current == null ? ' listing-detail__image--placeholder' : ''}`}>
+      <div
+        className={`listing-detail__image listingPictures__frame${current == null ? ' listing-detail__image--placeholder' : ''}`}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         {/* Without a picture, or with one that fails to load, the drawn house every other listing
             view falls back to. The old bitmap said "No image available" in English on a near-white
             card, whatever the language and the theme. */}
@@ -114,6 +154,26 @@ export default function ListingPictures({ listing }) {
           >
             <IconMaximize aria-hidden="true" />
           </button>
+        )}
+        {showStrip && (
+          <>
+            <button
+              type="button"
+              className="listingPictures__step listingPictures__step--previous"
+              aria-label={t('listing.detail.previousPicture')}
+              onClick={() => step(-1)}
+            >
+              <IconChevronLeft aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="listingPictures__step listingPictures__step--next"
+              aria-label={t('listing.detail.nextPicture')}
+              onClick={() => step(1)}
+            >
+              <IconChevronRight aria-hidden="true" />
+            </button>
+          </>
         )}
         {showStrip && (
           <span className="listingPictures__count" aria-hidden="true">

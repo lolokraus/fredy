@@ -14,6 +14,7 @@ import AffordabilityChip from '../listings/AffordabilityChip.jsx';
 import { rentIncludesCharges } from '../../services/finance/rentBasis.js';
 import PriceChangeBadge from '../listings/PriceChangeBadge.jsx';
 import PricePerSqmBadge from '../listings/PricePerSqmBadge.jsx';
+import JobTag from '../listings/JobTag.jsx';
 import RentedOutBadge from '../listings/RentedOutBadge.jsx';
 import ScamBadge from '../listings/ScamBadge.jsx';
 import WatchToggle from '../listings/WatchToggle.jsx';
@@ -83,6 +84,7 @@ const ListingsTable = ({
                 {item.title}
               </Link>
             )}
+            <JobTag listing={item} />
             {/* Under the headline rather than in front of it. In front, the badge had to give up
                 its word to leave room for the title, and a warning without a word is a shape. */}
             {(!item.is_active || item.viewed_at || item.scam_signals?.length > 0 || item.scam_override != null) && (
