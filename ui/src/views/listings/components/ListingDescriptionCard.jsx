@@ -7,6 +7,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { Button, Dropdown, Spin, Toast, Typography } from '@douyinfe/semi-ui-19';
 import { IconArticle, IconFilter, IconRefresh } from '@douyinfe/semi-icons';
 
+import { compactText } from '../../../services/listings/compactText.js';
 import { useTranslation } from '../../../services/i18n/i18n.jsx';
 import { useActions, useSelector } from '../../../services/state/store.js';
 import { errorMessage } from '../../../services/xhr.js';
@@ -183,7 +184,7 @@ export default function ListingDescriptionCard({ listing, onRefetch, refetching,
 
       {description ? (
         <p ref={bodyRef} className="listing-description__body">
-          {description}
+          {compactText(description, listing.attributes)}
         </p>
       ) : (
         <div className="listing-description__empty">

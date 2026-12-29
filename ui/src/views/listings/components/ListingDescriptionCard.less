@@ -61,16 +61,15 @@
     }
   }
 
-  // The ad's own words, set as reading text: the reading size, a generous leading and a measure a
-  // line can be followed across.
+  // The ad's own words, set compactly, in a measure a line can be followed across.
   &__body {
     margin: 0;
     max-width: 72ch;
     white-space: pre-wrap;
     // A pasted link is one word as far as line breaking is concerned.
     overflow-wrap: anywhere;
-    font-size: @text-md;
-    line-height: 1.65;
+    font-size: @text-base;
+    line-height: 1.45;
     color: @color-text;
   }
 

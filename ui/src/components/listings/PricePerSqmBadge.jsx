@@ -5,9 +5,15 @@
 
 import { Tooltip } from '@douyinfe/semi-ui-19';
 
-import { formatDeviation, formatPricePerSqm, readMarketBenchmark } from '../../services/listings/marketBenchmark.js';
+import {
+  formatDeviation,
+  formatPricePerSqm,
+  readMarketBenchmark,
+  withoutComparison,
+} from '../../services/listings/marketBenchmark.js';
 import { missesMarketTarget } from '../../services/jobs/marketFilter.js';
 import { useSelector } from '../../services/state/store.js';
+import { useHiddenSections } from '../../hooks/useHiddenSections.js';
 import { useTranslation, useLocale } from '../../services/i18n/i18n.jsx';
 
 import './PricePerSqmBadge.less';
@@ -44,7 +50,8 @@ export default function PricePerSqmBadge({ listing, withTooltip = true }) {
 
   const jobs = useSelector((state) => state.jobsData.jobs);
 
-  const benchmark = readMarketBenchmark(listing);
+  const comparisonHidden = useHiddenSections()('market');
+  const benchmark = readMarketBenchmark(comparisonHidden ? withoutComparison(listing) : listing);
   if (benchmark == null) {
     return null;
   }
@@ -69,7 +76,7 @@ export default function PricePerSqmBadge({ listing, withTooltip = true }) {
     </span>
   );
 
-  if (!withTooltip) {
+  if (!withTooltip || comparisonHidden) {
     return badge;
   }
 

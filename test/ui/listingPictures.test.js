@@ -17,9 +17,11 @@ import {
 
 describe('listingPictureSrc', () => {
   it('loads the first picture through Fredy, never straight from the portal', () => {
-    expect(listingPictureSrc({ id: 'abc', image_url: 'https://pics.test/1.jpg' })).toBe('/api/listings/abc/image');
+    expect(listingPictureSrc({ id: 'abc', image_url: 'https://pics.test/1.jpg' })).toBe(
+      '/api/listings/abc/image?v=1.jpg',
+    );
     expect(listingPictureSrc({ id: 'a/b?c', image_url: 'https://pics.test/1.jpg' })).toBe(
-      '/api/listings/a%2Fb%3Fc/image',
+      '/api/listings/a%2Fb%3Fc/image?v=1.jpg',
     );
   });
 
@@ -62,7 +64,7 @@ describe('galleryPictures', () => {
 
   it('opens on the first picture and keeps the floor plans for last', () => {
     expect(galleryPictures(listing)).toEqual([
-      { src: '/api/listings/abc/image', caption: null, floorPlan: false },
+      { src: '/api/listings/abc/image?v=first.jpg', caption: null, floorPlan: false },
       { src: 'https://pics.test/kitchen.jpg', caption: 'Küche', floorPlan: false },
       { src: 'https://pics.test/bath.jpg', caption: null, floorPlan: false },
       { src: 'https://pics.test/plan.jpg', caption: 'Grundriss', floorPlan: true },
@@ -71,7 +73,7 @@ describe('galleryPictures', () => {
 
   it('is the single picture for a listing stored before galleries were kept', () => {
     expect(galleryPictures({ id: 'abc', image_url: 'https://pics.test/first.jpg' })).toEqual([
-      { src: '/api/listings/abc/image', caption: null, floorPlan: false },
+      { src: '/api/listings/abc/image?v=first.jpg', caption: null, floorPlan: false },
     ]);
   });
 

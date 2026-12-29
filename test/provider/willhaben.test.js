@@ -153,6 +153,15 @@ describe('#willhaben provider testsuite()', () => {
     expect(listings.some((listing) => listing.attributes.length > 0)).toBe(true);
   });
 
+  it('takes the full first picture rather than the small preview', () => {
+    const { normalize } = provider.createConfig(providerConfig.willhaben, []);
+    const url = 'https://cache.willhaben.at/mmo/1/2.jpg';
+    expect(normalize({ id: '1', image: 'https://cache.willhaben.at/mmo/1/2_hoved.jpg', images: [{ url }] }).image).toBe(
+      url,
+    );
+    expect(listings.some((listing) => /_hoved/.test(listing.image ?? ''))).toBe(false);
+  });
+
   it('takes street and position from the advert', () => {
     const { normalize } = provider.createConfig(providerConfig.willhaben, []);
     const raw = { id: '1', postcode: '1120', location: 'Wien, 12. Bezirk, Meidling' };

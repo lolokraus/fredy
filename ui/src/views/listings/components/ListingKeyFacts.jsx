@@ -10,8 +10,9 @@ import { describeBenchmark } from '../../../components/listings/PricePerSqmBadge
 import RentedOutBadge from '../../../components/listings/RentedOutBadge.jsx';
 import PriceHistoryChart from './PriceHistoryChart.jsx';
 import { buildObjectFacts } from '../listingFacts.js';
-import { formatDeviation } from '../../../services/listings/marketBenchmark.js';
+import { formatDeviation, withoutComparison } from '../../../services/listings/marketBenchmark.js';
 import { formatEuro } from '../../../components/cards/chartTheme.js';
+import { useHiddenSections } from '../../../hooks/useHiddenSections.js';
 import { useTranslation, useLocale } from '../../../services/i18n/i18n.jsx';
 import './ListingKeyFacts.less';
 
@@ -69,14 +70,18 @@ export default function ListingKeyFacts({ listing, priceHistory, financeThreshol
   const t = useTranslation();
   const locale = useLocale();
   const na = t('common.na');
+  const isHidden = useHiddenSections();
 
-  const { price, benchmark, tiles, affordability } = buildObjectFacts(listing, {
-    t,
-    locale,
-    financeThresholds,
-    describeBenchmark,
-    formatEuro,
-  });
+  const { price, benchmark, tiles, affordability } = buildObjectFacts(
+    isHidden('market') ? withoutComparison(listing) : listing,
+    {
+      t,
+      locale,
+      financeThresholds,
+      describeBenchmark,
+      formatEuro,
+    },
+  );
 
   return (
     <section className="listing-card listing-keyfacts">

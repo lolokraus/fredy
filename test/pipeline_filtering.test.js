@@ -465,3 +465,41 @@ describe('Live reload triggers via SSE', () => {
     });
   });
 });
+
+describe('Minimum number of photos', () => {
+  const run = async (specFilter, listings) => {
+    const Fredy = await mockFredy();
+    mockStore.setUserSettings({ provider_details: [] });
+    mockStore.deletedIds.length = 0;
+    const config = {
+      url: 'http://example.com',
+      getListings: () =>
+        Promise.resolve(
+          listings.map((l) => ({ title: 't', address: 'a', price: '1', link: `http://x/${l.id}`, ...l })),
+        ),
+      normalize: (l) => l,
+      filter: () => true,
+      crawlFields: { id: 'id', title: 'title', address: 'address', price: 'price', link: 'link' },
+      requiredFieldNames: ['id', 'title', 'address', 'price', 'link'],
+    };
+    const job = { id: `photos-${Math.random()}`, notificationAdapter: null, specFilter, spatialFilter: null };
+    const result = await new Fredy(config, job, job.id, { checkAndAddEntry: () => false }, undefined).execute();
+    return (result ?? []).map((l) => l.id);
+  };
+  const pictures = (count) => Array.from({ length: count }, (_, i) => ({ url: `http://x/${i}.jpg` }));
+  const listings = [
+    { id: 'none', images: [] },
+    { id: 'one', image: 'http://x/0.jpg', images: pictures(1) },
+    { id: 'two', image: 'http://x/0.jpg', images: pictures(2) },
+    { id: 'unknown', image: 'http://x/0.jpg' },
+  ];
+
+  it('hides listings with fewer, and keeps those whose provider reads no gallery', async () => {
+    expect(await run({ minPhotos: 2 }, listings)).toEqual(['two', 'unknown']);
+    expect(mockStore.deletedIds).toEqual(['none', 'one']);
+  });
+
+  it('keeps everything without the filter', async () => {
+    expect(await run({ maxPrice: 5 }, listings)).toHaveLength(4);
+  });
+});

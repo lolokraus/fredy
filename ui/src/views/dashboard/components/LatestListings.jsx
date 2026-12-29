@@ -6,7 +6,13 @@
 import { IconArrowRight } from '../../../components/icons/StrokeIcons.jsx';
 import ListingPhoto from '../../../components/listings/ListingPhoto.jsx';
 import { formatListingPrice } from '../../../services/price/priceService.js';
-import { formatDeviation, formatPricePerSqm, readMarketBenchmark } from '../../../services/listings/marketBenchmark.js';
+import {
+  formatDeviation,
+  formatPricePerSqm,
+  readMarketBenchmark,
+  withoutComparison,
+} from '../../../services/listings/marketBenchmark.js';
+import { useHiddenSections } from '../../../hooks/useHiddenSections.js';
 import { listingPictureSrc } from '../../../services/listings/listingPictures.js';
 import { formatDecimal } from '../../../services/number/numberService.js';
 import { relativeTime } from '../../../services/time/relativeTime.js';
@@ -68,6 +74,7 @@ export default function LatestListings({
   onOpenAll,
   total = 0,
 }) {
+  const comparisonHidden = useHiddenSections()('market');
   const rows = Array.isArray(listings) ? listings : [];
 
   return (
@@ -87,7 +94,7 @@ export default function LatestListings({
       ) : (
         <div className="dashboard__listings">
           {rows.map((row) => {
-            const benchmark = readMarketBenchmark(row);
+            const benchmark = readMarketBenchmark(comparisonHidden ? withoutComparison(row) : row);
             return (
               <button type="button" className="dashboard__listing" key={row.id} onClick={() => onOpen(row.id)}>
                 <span className="dashboard__listingMedia">

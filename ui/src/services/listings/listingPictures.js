@@ -18,7 +18,9 @@
  */
 export function listingPictureSrc(listing) {
   if (listing?.id == null || !listing.image_url) return null;
-  return `/api/listings/${encodeURIComponent(listing.id)}/image`;
+  // The browser keeps the picture for days, so another picture has to be another address.
+  const version = encodeURIComponent(listing.image_url.split('/').at(-1).slice(-40));
+  return `/api/listings/${encodeURIComponent(listing.id)}/image?v=${version}`;
 }
 
 /**

@@ -25,7 +25,7 @@ import { countMarketTargets } from './marketFilter.js';
  * @param {Object} job
  * @param {string[]} [job.blacklist]
  * @param {string[]} [job.excludedLocations]
- * @param {{maxPrice?: number, minSize?: number, minRooms?: number}|null} [job.specFilter]
+ * @param {{maxPrice?: number, minSize?: number, minRooms?: number, minPhotos?: number}|null} [job.specFilter]
  * @param {Object|null} [job.spatialFilter]
  * @param {{action?: string, limits?: Record<string, number>}|null} [job.commuteFilter]
  * @param {{action?: string, minBelowMarketPercent?: number, minYieldPercent?: number}|null} [job.marketFilter]
@@ -50,6 +50,9 @@ export function describeJobRefinements(job, { t, formatPrice }) {
   }
   if (spec.minRooms != null) {
     parts.push(t('jobs.mutation.summaryMinRooms', { value: spec.minRooms }));
+  }
+  if (spec.minPhotos != null) {
+    parts.push(t('jobs.mutation.summaryMinPhotos', { value: spec.minPhotos }));
   }
   if ((job?.blacklist?.length ?? 0) > 0) {
     parts.push(t('jobs.mutation.summaryBlacklist', { count: job.blacklist.length }));

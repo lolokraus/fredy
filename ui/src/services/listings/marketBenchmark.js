@@ -199,3 +199,12 @@ export function formatDeviation(percent, locale, signed = true) {
   }).format(rounded);
   return `${signed && rounded > 0 ? '+' : ''}${shown} %`;
 }
+
+/**
+ * A listing without what its area costs, for a user who switched the comparison off: the price per
+ * square metre stays, the deviation and the yield are gone.
+ *
+ * @param {Object} listing
+ * @returns {Object}
+ */
+export const withoutComparison = (listing) => ({ ...listing, market_median_sqm: null, rent_median_sqm: null });
