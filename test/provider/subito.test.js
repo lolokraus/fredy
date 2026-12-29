@@ -133,4 +133,14 @@ describe('the two lists a subito search answers with', () => {
     expect(parsed.length).toBe(items.originalList.length + promotedOnly.length);
     expect(new Set(urns).size, 'an advert in both lists is one advert').toBe(urns.length);
   });
+
+  it('keeps every picture the search carries', () => {
+    const { normalize } = provider.createConfig(providerConfig.subito, []);
+    const { image, images } = normalize({
+      images: [{ cdnBaseUrl: 'https://a.it/1' }, {}, { cdnBaseUrl: 'https://a.it/2' }],
+    });
+    expect(images).toHaveLength(2);
+    expect(images[0].url).toBe(image);
+    expect(normalize({}).image).toBeNull();
+  });
 });
